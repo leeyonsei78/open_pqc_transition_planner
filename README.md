@@ -254,9 +254,11 @@ is the shadow-price analogue of each constraint. Full table:
 
 At `K_q × 1.0` the quarterly workforce cap binds (max-quarter workforce utilisation
 0.998–0.999) while budget stays at 52–73 %: this is the Phase 0 finding
-(`docs/limitations.md` #3). Raising `K_q` to 1.5× (or 2×) lowers RHEY by 22–39 % and
+(`docs/limitations.md` #3). Raising `K_q` to 1.5× (or 2×) lowers RHEY by 19–39 % and
 moves the bottleneck to the budget (max-quarter budget utilisation 0.998–0.999,
-total 0.84–0.96); gains beyond 1.5× are small because the budget then binds. No hard
+total 0.84–0.96). From 1.5× to 2× the change is small in three archetypes
+(bank −4.7 %, insurer −0.5 %, public_agency +1.5 % within time-limit noise) and
+−13.2 % in fintech, consistent with the budget becoming the binding constraint. No hard
 constraint violations in any of the 12 rows (`workforce_violations = 0`).
 
 ### 6.5 Files
