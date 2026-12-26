@@ -15,12 +15,13 @@ editors or rejection history (see the trace-check file
 
 | # | Journal | Manuscript ID | Submitted (KST) | Decision (KST) | Handling editor | Reason | Resubmission restriction | Next step |
 |---|---|---|---|---|---|---|---|---|
-| 1 | International Journal of Critical Infrastructure Protection (Elsevier; ISSN 1874-5482; hybrid, subscription route `$0`) | *(not yet submitted)* | — | — | — | Branch `paper/ijcip-submission`, cut from baseline `3a0e4da` on 2026-12-26: reference corrections and verified bibliographic records, §1.1 regulatory text, 6 keywords, Highlights ≤ 85 characters, AI-declaration heading, scope framing (critical infrastructure protection — banking and finance — law and policy) | — | **Pending**: author submits via `submit.elsevier.com/IJCIP`; mint the Zenodo DOI; add figure captions before Submit |
+| 1 | International Journal of Critical Infrastructure Protection (Elsevier; ISSN 1874-5482; hybrid, subscription route `$0`) | *(not yet submitted)* | — | — | — | Branch `paper/ijcip-submission`, cut from baseline `3a0e4da` on 2026-12-26: reference corrections and verified bibliographic records, §1.1 regulatory text, 6 keywords, Highlights ≤ 85 characters, AI-declaration heading, scope framing (critical infrastructure protection — banking and finance — law and policy) | — | **Pending**: author submits via `submit.elsevier.com/IJCIP`; mint the Zenodo DOI |
 
 ### Status note (2026-12-26)
 
 - `paper/ijcip-submission` carries the IJCIP submission draft prepared on
   2026-12-26 (source: `paper/draft_en.md` → `paper/manuscript_draft_en.docx`).
+  A follow-up commit on the same day added captions and embedded Figures 1–9.
 - IJCIP is not listed in any active, rejected or 6-month-restricted entry of
   the submission ledger (`documents/논문_투고_원장_2026-12-21.md`): no overlap
   and no resubmission restriction.
@@ -40,6 +41,7 @@ editors or rejection history (see the trace-check file
 | Declarations restructured (Funding, Competing interests, Data availability with Zenodo placeholder, Code availability, Elsevier generative-AI declaration heading) | Declarations |
 | Title/abstract/§1.1: scope framing around critical infrastructure protection, banking and finance, law and policy | front matter, §1.1 |
 | `scripts/build_manuscript.py`: soft-wrapped Markdown lines are joined into Word paragraphs; italic markup supported; A4, Times New Roman 11 pt | `scripts/build_manuscript.py` |
+| Figures 1–9: captions written from the figure contents; `![Figure N: ...](results/phase2/figures/figN_*.png)` anchors inserted in §6.1–§6.7 after the matching results; in-text `Figure N` references added for Figures 1, 5, 6, 7 and 8 (Figure 6 and 8 had none); builder embeds the PNG at 15.5 cm (inside the 16.0 cm A4 body width), centred, caption 10 pt kept on the same page; separate-upload copies `Figure_1.png`–`Figure_9.png` + mapping in `documents/ijcip-upload-20261226/figures/` | `paper/draft_en.md`, `scripts/build_manuscript.py` |
 
 Unchanged (sealed): `docs/PREREGISTRATION.md` (SHA-256 `46e5ab11…`),
 `results/smoke/smoke_summary.csv` (SHA-256 `8080260b…`), all experiment CSVs.

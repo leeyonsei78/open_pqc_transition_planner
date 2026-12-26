@@ -3,8 +3,10 @@
 
 The Markdown draft is the source of truth. This builder joins soft-wrapped
 Markdown lines into single Word paragraphs, renders Markdown tables as Word
-tables, and applies the inline markup used in the draft (**bold**, *italic*,
-`code`).
+tables, applies the inline markup used in the draft (**bold**, *italic*,
+`code`), and embeds `![Figure N: caption](relative/path.png)` image lines as a
+centred picture sized to the A4 body width with its caption kept on the same
+page.
 
 Usage:
     python scripts/build_manuscript.py                 # paper/draft_en.md -> paper/manuscript_draft_en.docx
@@ -19,16 +21,22 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.image.image import Image as DocxImage
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 BODY_FONT = "Times New Roman"
 BODY_PT = 11
 TABLE_PT = 8.5
+FIG_CAPTION_PT = 10
+FIG_MAX_W_CM = 15.5  # A4 body width is 16.0 cm (21.0 - 2 x 2.5 cm margins)
+FIG_MAX_H_CM = 19.5
 HEADING_PT = {0: 18, 1: 15, 2: 13, 3: 12}
 
 _META_RE = re.compile(r"^\*\*(Author|Affiliation|E-mail|ORCID):\*\*")
 _NUMBERED_RE = re.compile(r"^\d+\.\s")
+_IMAGE_RE = re.compile(r"^!\[(?P<alt>.+)\]\((?P<src>[^)]+)\)\s*$")
+_FIG_LABEL_RE = re.compile(r"^(?:Figure|Fig\.?)\s+\d+$")
 _INLINE_RE = re.compile(
     r"(\*\*.+?\*\*|`.+?`|(?<![\w*])\*(?!\s)[^*\n]+?(?<!\s)\*(?![\w*]))"
 )
@@ -74,9 +82,70 @@ def _is_block_start(lines: list[str], i: int) -> bool:
     s = lines[i].strip()
     if s == "" or s == "---" or s.startswith("#") or s.startswith("|") or s.startswith("```"):
         return True
+    if s.startswith("!["):
+        return True
     if s.startswith("- ") or _NUMBERED_RE.match(s) or _META_RE.match(s):
         return True
     return False
+
+
+def _resolve_image(md_path: Path, src: str) -> Path:
+    """Resolve a Markdown image path relative to the draft or the repo root."""
+    candidates = [md_path.parent / src, md_path.parent.parent / src, Path(src)]
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    raise FileNotFoundError(f"image for Markdown draft not found: {src}")
+
+
+def _figure_dimensions(path: Path, max_w_cm: float, max_h_cm: float) -> tuple[float, float]:
+    """Scale a figure to fit the body width and height while keeping its aspect ratio."""
+    img = DocxImage.from_file(str(path))
+    w_px, h_px = img.px_width, img.px_height
+    w_cm = max_w_cm
+    h_cm = max_w_cm * h_px / w_px
+    if h_cm > max_h_cm:
+        h_cm = max_h_cm
+        w_cm = max_h_cm * w_px / h_px
+    return w_cm, h_cm
+
+
+def _add_figure(doc, md_path: Path, alt: str, src: str) -> None:
+    """Render an image line as a centred picture plus its caption.
+
+    The alt text is the caption ("Figure N: ..."); the label becomes a bold
+    "Figure N." lead-in. The picture paragraph keeps with the next paragraph so
+    the caption cannot be orphaned on the following page.
+    """
+    path = _resolve_image(md_path, src)
+    w_cm, h_cm = _figure_dimensions(path, FIG_MAX_W_CM, FIG_MAX_H_CM)
+    label, sep, rest = alt.partition(":")
+    if sep and _FIG_LABEL_RE.match(label.strip()):
+        caption = f"**{label.strip()}.** {rest.strip()}"
+        fig_name = label.strip()
+    else:
+        caption = alt
+        fig_name = ""
+
+    pic_par = doc.add_paragraph()
+    pic_par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pic_par.paragraph_format.keep_with_next = True
+    pic_par.paragraph_format.space_before = Pt(6)
+    pic_par.paragraph_format.space_after = Pt(4)
+    run = pic_par.add_run()
+    inline = run.add_picture(str(path), width=Cm(w_cm), height=Cm(h_cm))
+    doc_pr = inline._inline.docPr
+    doc_pr.set("descr", alt)
+    if fig_name:
+        doc_pr.set("name", fig_name)
+
+    cap_par = doc.add_paragraph()
+    cap_par.paragraph_format.keep_together = True
+    cap_par.paragraph_format.space_after = Pt(10)
+    _add_runs(cap_par, caption)
+    for r in cap_par.runs:
+        if r.font.size is None:
+            r.font.size = Pt(FIG_CAPTION_PT)
 
 
 def _set_style_font(style, name: str, size_pt: int, bold: bool | None = None) -> None:
@@ -132,6 +201,14 @@ def build(md_path: Path, out_path: Path) -> None:
         if stripped == "":
             i += 1
             continue
+
+        # Markdown image line: ![Figure N: caption](path.png)
+        if stripped.startswith("!["):
+            m = _IMAGE_RE.match(stripped)
+            if m:
+                _add_figure(doc, md_path, m.group("alt").strip(), m.group("src").strip())
+                i += 1
+                continue
 
         # tables: a block of consecutive | lines; skip separator lines
         if stripped.startswith("|") and i + 1 < n and lines[i + 1].strip().startswith("|"):
