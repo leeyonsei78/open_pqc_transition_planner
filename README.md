@@ -1,6 +1,6 @@
 # open_pqc_transition_planner
 
-**Budget-, Downtime-, and Evidence-Constrained Planning of Post-Quantum Cryptography Migration: A Time-Indexed Portfolio Optimization Model for Financial and Public Institutions** — Phase 0 scaffold (`v0.1.0`, 2026-12-26)
+**Budget-, Downtime-, and Evidence-Constrained Planning of Post-Quantum Cryptography Migration: A Time-Indexed Portfolio Optimization Model for Financial and Public Institutions** — Phase 0 scaffold + **Phase 1** time-indexed MILP (`v0.1.0`, 2026-12-26)
 
 > **한 줄 요지** — 금융·공공기관 전체의 암호자산 포트폴리오(기관당 500–2,000자산, 4개 원형)에 대해
 > **언제 · 어떤 경로(직접 vs 하이브리드 선행)로** PQC 전환할지를 예산·인력·선행관계·자산별 RTO 상한·
@@ -8,7 +8,7 @@
 > 현재 저장소에는 합성 CBOM 생성기, 지표·제약 검사기, 기준선 5종, JSON 스키마, 결정적 스모크 벤치마크가 들어 있습니다.
 
 - **Author:** Jongjae Lee — Independent Researcher — `privat@naver.com` — ORCID [`0009-0001-2693-1482`](https://orcid.org/0009-0001-2693-1482)
-- **Status:** **Phase 0** (design frozen, synthetic generator + metrics + baselines + smoke benchmark). The MILP model itself is Phase 1.
+- **Status:** **Phase 0** (design frozen, synthetic generator + metrics + baselines + smoke benchmark) **+ Phase 1** (`model_milp.py` time-indexed MILP with HiGHS, six-ablation interface, small-scale smoke benchmark, E8 propositions). Full E1–E8 main run is Phase 2.
 - **Data:** **100% synthetic** (`synthetic: true` on every record). No real-institution or personal data.
 - **License:** code MIT; synthetic data outputs & documentation CC-BY-4.0 (see [License](#license)).
 
@@ -58,7 +58,7 @@ service), different decision problem (which asset, when, which route, with which
 violations — not TPS/µs/ms), zero code/data reuse (synthetic data only), self-citation discipline
 (companion work cited in one sentence only).
 
-## 3. Repository layout (Phase 0)
+## 3. Repository layout (Phase 0 + Phase 1)
 
 ```
 open_pqc_transition_planner/
@@ -68,11 +68,12 @@ open_pqc_transition_planner/
 ├─ pyproject.toml
 ├─ docs/
 │  ├─ PREREGISTRATION.md         # frozen design: H1–H6, archetypes, metrics, seeds, caveats
+│  ├─ PROPOSITIONS.md            # Phase 1 (E8): P1 knapsack reduction, P2 hybrid dominance, P3 static-ranking bound, P4 LP bound
 │  ├─ model_card.md              # 1-page model card (synthetic, assumptions, intended use)
 │  ├─ evidence-mapping.md        # EV-01..EV-12 ↔ KR/US/EU/UK regime mapping (provisional)
 │  ├─ schema.md                  # CBOM asset + evidence pack schema notes
 │  ├─ limitations.md             # limitations & threats to validity
-│  └─ DEVIATIONS.md              # deviation log (empty at freeze)
+│  └─ DEVIATIONS.md              # deviation log (Phase 1 modelling notes recorded)
 ├─ schemas/
 │  ├─ cbom_asset.schema.json     # CycloneDX-CBOM-inspired asset record (synthetic: true)
 │  └─ evidence_pack.schema.json  # EV-01..EV-12 audit-evidence pack, regime mapping
@@ -82,13 +83,23 @@ open_pqc_transition_planner/
 │  ├─ evidence.py                # EV-01..EV-12 catalog, regime mapping, AEC/CRS, evidence pack builder
 │  ├─ metrics.py                 # RHEY, CRS, AEC, budget/workforce/change-window/RTO/precedence/deadline checks
 │  ├─ baselines.py               # 5 baseline policies + shared constraint-enforcing simulator
+│  ├─ model_milp.py              # Phase 1: time-indexed MILP (HiGHS via scipy.optimize.milp), 6-ablation interface, LP bound, evidence gate e_{i,k,t}, LNS polish
+│  ├─ phase1.py                  # Phase 1 small-scale smoke runner (scaled instances, ablations, staffing sensitivity, resumable)
 │  ├─ schema.py                  # JSON Schema (Draft 2020-12) validation helpers
 │  └─ cli.py                     # `pqc-planner smoke | synth | check-env`
 ├─ scripts/run_smoke.py          # thin wrapper → results/smoke/ (smoke_summary.csv, smoke_meta.json)
+├─ scripts/run_phase1_smoke.py   # Phase 1 smoke → results/phase1_smoke/ (resumable; --max-seconds)
 ├─ tests/test_phase0.py          # determinism, synthetic invariant, DAG acyclicity, bounds, feasibility, schemas
-└─ results/smoke/
-   ├─ smoke_summary.csv          # 40 rows = 4 archetypes × 2 smoke seeds × 5 policies
-   └─ smoke_meta.json            # seeds, priors, solver availability, versions, SHA-256s
+├─ tests/test_phase1.py          # MILP feasibility, MILP ≤ best baseline, ablation monotonicity, evidence gate, LP bound, propositions, smoke runner
+├─ results/smoke/
+│  ├─ smoke_summary.csv          # 40 rows = 4 archetypes × 2 smoke seeds × 5 policies
+│  └─ smoke_meta.json            # seeds, priors, solver availability, versions, SHA-256s
+└─ results/phase1_smoke/
+   ├─ phase1_smoke_summary.csv   # 24 rows = 4 archetypes × (5 baselines + MILP-Full), 150-asset scaled instances, seed 1000
+   ├─ phase1_ablation.csv        # 24 rows = 4 archetypes × (MILP-Full + 5 ablations)
+   ├─ phase1_capacity_sensitivity.csv  # 12 rows = 4 archetypes × K_q {1.0, 1.5, 2.0}
+   ├─ phase1_meta.json           # solver status, MIP gaps, LP bounds, runtimes, SHA-256s
+   └─ _progress.json             # resumable per-solve record store
 ```
 
 ## 4. Reproducibility (3 commands)
@@ -112,6 +123,19 @@ Equivalent CLI forms:
 python -m pqc_planner.cli check-env                             # MILP solver availability (HiGHS via scipy.optimize.milp)
 python -m pqc_planner.cli synth --archetype bank --seed 1000   # write one synthetic CBOM (JSONL)
 python -m pqc_planner.cli smoke --out results/smoke --seeds 1000,1001
+```
+
+Phase 1 smoke (time-limited HiGHS solves; resumable — finished solves are stored in
+`results/phase1_smoke/_progress.json` and skipped on the next call):
+
+```bash
+# full smoke (4 archetypes × 150-asset scaled instances × seed 1000): ~30 min of solver time,
+# split into chunks with --max-seconds; repeat until "complete=True"
+python scripts/run_phase1_smoke.py --max-seconds 240
+# or a single archetype from scratch
+python scripts/run_phase1_smoke.py --archetypes fintech --force --max-seconds 240
+# finalize only (all tasks already in _progress.json)
+python scripts/run_phase1_smoke.py --quiet
 ```
 
 The smoke CSV is deterministic: the same seeds produce a byte-identical `smoke_summary.csv`
@@ -160,7 +184,90 @@ Reading the smoke table (synthetic/modeled, not a finding):
 - Under the blueprint's budget/workforce figures, **quarterly workforce is the binding resource** (≈ 99% utilisation; budget ≈ 57–80%) — only ~34–57% of transition-required assets fit in the 36-quarter horizon, and deadline compliance is 0.12–0.60. This assumption tension is recorded for Phase 1 (see `docs/limitations.md`).
 - `rto_blocked_assets` (no route satisfies the RTO cap): bank 63, insurer 73, public_agency 46, fintech 21 per seed; because a blocked parent cannot reach its milestone, descendants become `precedence_blocked` (e.g. bank ≈ 525 of 1,756 transition-required assets for `deadline_first`).
 
-## 6. Synthetic-data notice
+## 6. Phase 1 smoke — `MILP-Full` vs baselines, ablations, staffing sensitivity (SYNTHETIC · PHASE 1 SMOKE ONLY)
+
+> **Label:** every row is `run_label = phase1_smoke`, `data_label = synthetic`
+> (seed 1000 only, **150-asset scaled instances**). **This is not evidence for
+> H1–H6** — it is the Phase 1 formulation smoke check of
+> `src/pqc_planner/model_milp.py`. The main run (4 archetypes × 20 main seeds,
+> E2 ablations, Monte Carlo 1,000 draws, holdout seeds 2000–2004) is Phase 2.
+
+### 6.1 Setup
+
+- **Scale.** `generate_cbom(archetype, 1000, n_assets=150)` (first 150 records of the
+  seeded stream) with quarterly caps scaled by `α = 150 / archetype_n_assets`
+  (bank 0.075, insurer 0.125, public_agency 0.1875, fintech 0.30) → the same
+  per-asset capacity regime as the full archetype.
+- **Solver.** HiGHS via `scipy.optimize.milp`. `MILP-Full`: time limit 60 s, then a
+  deterministic large-neighborhood polish (≤ 3 rounds × 8 s, stops when the gap to the
+  dual bound ≤ 2 %). Ablations and sensitivity: 30 s + the same polish. LP relaxation
+  (`integrality = 0`) lower bound solved for every instance.
+- **Deadlines.** `hard` for the MILP (`milestone ≤ deadline_quarter`, 2031Q4 / 2035Q4);
+  the baselines keep the frozen Phase 0 semantics (deadlines measured, not enforced).
+- **Evidence gate.** `MILP-Full` books the evidence work `evidence_work_pw` and pins
+  `e_{i,k,t} = C_i(t)` (completion claim requires a verified evidence bundle);
+  `no_evidence` removes the gate and the evidence work (`evidence_complete=False`).
+- **Feasibility.** every `MILP-Full` row has **0** budget / workforce / change-window /
+  RTO / precedence violations under the Phase 0 `metrics.py` checkers.
+
+### 6.2 Main comparison — RHEY normalised (↓), 150 assets, seed 1000
+
+| Archetype | `deadline_first` | `mosca_only` | `criticality_first` | `greedy_rhey_per_cost` | `hybrid_first_all` | **`MILP-Full`** | MILP vs best baseline | MIP gap | LP bound | dual bound |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| bank | 0.455 | 0.421 | 0.477 | 0.340 | 0.523 | **0.241** | **−29.1 %** | 4.0 % | 0.211 | 0.211 |
+| insurer | 0.688 | 0.650 | 0.668 | 0.544 | 0.675 | **0.509** | **−6.3 %** | 6.9 % | 0.470 | 0.475 |
+| public_agency | 0.544 | 0.672 | 0.559 | 0.437 | 0.594 | **0.410** | **−6.2 %** | 2.9 % | 0.391 | 0.393 |
+| fintech | 0.463 | 0.451 | 0.459 | 0.376 | 0.503 | **0.333** | **−11.4 %** | 2.7 % | 0.313 | 0.315 |
+
+`MILP-Full` deadline compliance 0.695 / 0.431 / 0.492 / 0.651 (bank / insurer /
+public_agency / fintech) vs 0.550 / 0.307 / 0.429 / 0.574 for
+`greedy_rhey_per_cost`; hybrid share 0.21 / 0.25 / 0.37 / 0.20 vs
+0.93 / 0.80 / 0.91 / 0.90 for `hybrid_first_all`.
+"LP bound" is a valid lower bound on RHEY; "dual bound" is HiGHS' after cuts
+(`rhey_lower_bound = max(LP, dual)`), so the optimum lies between the bound and the
+reported incumbent (column `rhey_gap_vs_bound` in the CSV: 12.5 % / 6.7 % / 4.1 % / 5.4 %).
+`greedy_rhey_per_cost` is the strongest baseline in all four archetypes.
+
+### 6.3 Constraint ablations (E2 smoke) — ΔRHEY vs `MILP-Full` (%)
+
+| Ablation | bank | insurer | public_agency | fintech | violation / debt in the ablated plan |
+|---|---:|---:|---:|---:|---|
+| `no_precedence` | −14.0 | −30.1 | −33.3 | −35.3 | precedence violations 55 / 49 / 38 / 47 |
+| `no_rto` | −5.0 | −7.6 | −13.5 | −29.5 | RTO violations 10 / 11 / 10 / 17 |
+| `no_hybrid` | +39.6 | +0.9 | +30.6 | +52.3 | direct-only: loss of the hybrid option |
+| `no_staffing` | −41.0 | −22.3 | −13.3 | −32.8 | workforce violations 34 / 34 / 32 / 31 |
+| `no_evidence` | −23.2 | −9.3 | −5.9 | −13.2 | evidence-gate pass rate 0; evidence debt 103 / 64 / 64 / 92 assets |
+
+Relaxing a constraint never increases optimal RHEY (all Δ < 0; removing the hybrid
+option is a restriction, Δ > 0). `constraint_rhey_penalty = RHEY(Full) − RHEY(ablation)`
+is the shadow-price analogue of each constraint. Full table:
+`results/phase1_smoke/phase1_ablation.csv`.
+
+### 6.4 Capacity-regime sensitivity — `K_q × {1.0, 1.5, 2.0}` (MILP-Full, 30 s + polish)
+
+| Archetype | RHEY 1.0× | 1.5× | 2.0× | budget util 1.0× → 1.5× → 2.0× | workforce util 1.0× → 1.5× → 2.0× |
+|---|---:|---:|---:|---|---|
+| bank | 0.241 | 0.148 | 0.141 | 0.71 → 0.92 → 0.94 | 0.96 → 0.82 → 0.62 |
+| insurer | 0.509 | 0.399 | 0.397 | 0.59 → 0.89 → 0.90 | 0.89 → 0.89 → 0.68 |
+| public_agency | 0.410 | 0.332 | 0.337 | 0.73 → 0.96 → 0.95 | 0.96 → 0.83 → 0.62 |
+| fintech | 0.333 | 0.257 | 0.223 | 0.52 → 0.84 → 0.87 | 0.94 → 0.95 → 0.74 |
+
+At `K_q × 1.0` the quarterly workforce cap binds (max-quarter workforce utilisation
+0.998–0.999) while budget stays at 52–73 %: this is the Phase 0 finding
+(`docs/limitations.md` #3). Raising `K_q` to 1.5× (or 2×) lowers RHEY by 22–39 % and
+moves the bottleneck to the budget (max-quarter budget utilisation 0.998–0.999,
+total 0.84–0.96); gains beyond 1.5× are small because the budget then binds. No hard
+constraint violations in any of the 12 rows (`workforce_violations = 0`).
+
+### 6.5 Files
+
+`results/phase1_smoke/phase1_smoke_summary.csv` (24 rows), `phase1_ablation.csv`
+(24 rows), `phase1_capacity_sensitivity.csv` (12 rows), `phase1_meta.json`
+(solver status, MIP gaps, LP bounds, runtimes, SHA-256 of inputs and outputs,
+LNS setting per solve). Propositions P1–P4: `docs/PROPOSITIONS.md`.
+Phase 1 modelling notes are logged in `docs/DEVIATIONS.md`.
+
+## 7. Synthetic-data notice
 
 - Every record produced by `pqc_planner.generator` carries `"synthetic": true`,
   `"provenance": "generated"`, `"generator_version": "0.1.0"` and the `seed`; the JSON schema
@@ -171,25 +278,25 @@ Reading the smoke table (synthetic/modeled, not a finding):
   rollback RTO 574.957 ms, ML-KEM-768 re-wrapping 92.8 µs, etc.) are companion-work citations and
   are **not** reproduced in this repository.
 
-## 7. Phase 0 vs. what comes next
+## 8. Phase 0 vs. Phase 1 vs. what comes next
 
 | Stage | Content | Status |
 |---|---|---|
-| **Phase 0** | repository scaffold, CBOM + evidence schemas, deterministic 4-archetype generator, metrics/constraint checkers, 5 baselines with shared simulator, unit tests, deterministic smoke benchmark, preregistration freeze | **this release** |
-| **Phase 1** | `model_milp.py` (time-indexed MILP with `scipy.optimize.milp` / HiGHS, time limit 60 s, gap + LP lower bound), small-scale E1/E2 (200–500 assets), E8 propositions, evidence-gate variables, first manuscript sections | next (2026-12-29 → 2027-01-02) |
-| **Phase 2** | E1 (4 × 20 main seeds), E2 (10 seeds), E3 Monte Carlo (1,000 draws), E4 scalability, E5–E7, holdout seeds 2000–2004 once, SHA-256 manifest, tables/figures, full draft, Zenodo release | 2027-01-03 → 01-14 |
+| **Phase 0** | repository scaffold, CBOM + evidence schemas, deterministic 4-archetype generator, metrics/constraint checkers, 5 baselines with shared simulator, unit tests, deterministic smoke benchmark, preregistration freeze | done (2026-12-26) |
+| **Phase 1** | `model_milp.py` (time-indexed MILP with `scipy.optimize.milp` / HiGHS, time limit 60 s, gap + LP lower bound, 6-ablation interface, evidence-gate variables `e_{i,k,t}`, deterministic LNS polish), small-scale smoke (150-asset scaled instances: `MILP-Full` vs 5 baselines, 6 ablations, `K_q` sensitivity), E8 propositions (`docs/PROPOSITIONS.md`), Phase 1 tests | **this release** (2026-12-26) |
+| **Phase 2** | E1 (4 × 20 main seeds), E2 (10 seeds), E3 Monte Carlo (1,000 draws), E4 scalability (500–4,500 assets), E5–E7, holdout seeds 2000–2004 once, SHA-256 manifest, tables/figures, full draft, Zenodo release | next (2027-01-03 → 01-14) |
 
 Solver status checked in this environment: `scipy 1.16.0` provides `scipy.optimize.milp` (HiGHS);
 `pulp`, `ortools` and `highspy` are not installed. See `results/smoke/smoke_meta.json`
 (`solver_availability`).
 
-## 8. License
+## 9. License
 
 - **Code** (everything under `src/`, `scripts/`, `tests/`, `schemas/`): **MIT** — see [`LICENSE`](LICENSE).
 - **Synthetic benchmark outputs and documentation** (`results/`, `docs/`, `README.md`): **CC-BY-4.0**
   (attribution: Jongjae Lee, Independent Researcher, ORCID 0009-0001-2693-1482).
 
-## 9. Citation
+## 10. Citation
 
 See [`CITATION.cff`](CITATION.cff). Author metadata is fixed as: **Jongjae Lee — Independent
 Researcher — ORCID 0009-0001-2693-1482**.
