@@ -1,0 +1,126 @@
+{
+  "run_label": "smoke",
+  "data_label": "synthetic",
+  "note": "Phase 0 deterministic smoke benchmark (smaller seed set) — NOT the main experiment. All records are synthetic (synthetic=true); no real-institution or personal data. Values are modelled/assumed, not measured.",
+  "generated_at_utc": "2026-12-26T01:18:53Z",
+  "elapsed_seconds": 2.649,
+  "seeds": [
+    1000,
+    1001
+  ],
+  "seed_role": "smoke subset of the main seed range 1000-1019 (holdout 2000-2004 not used here)",
+  "archetypes": {
+    "bank": {
+      "n_assets": 2000,
+      "display_name": "A1 Tier-1 bank"
+    },
+    "insurer": {
+      "n_assets": 1200,
+      "display_name": "A2 Life insurer"
+    },
+    "public_agency": {
+      "n_assets": 800,
+      "display_name": "A3 Regional public agency"
+    },
+    "fintech": {
+      "n_assets": 500,
+      "display_name": "A4 Mid-size fintech"
+    }
+  },
+  "policies": [
+    "deadline_first",
+    "mosca_only",
+    "criticality_first",
+    "greedy_rhey_per_cost",
+    "hybrid_first_all"
+  ],
+  "jurisdiction_profile": "kr_2026_draft",
+  "horizon": {
+    "quarters": 36,
+    "start": "2027Q1",
+    "end": "2035Q4",
+    "start_year": 2027.0,
+    "delta_years": 0.25,
+    "deadline_quarter_2031Q4": 19,
+    "deadline_quarter_2035Q4": 35
+  },
+  "priors": {
+    "quantum_z_years": 2035.0,
+    "quantum_k": 1.0,
+    "hybrid_stage1_cost_share": 0.6
+  },
+  "solver_availability": {
+    "scipy": "1.16.0",
+    "scipy_optimize_milp": true,
+    "milp_solver": "HiGHS (scipy.optimize.milp)",
+    "pulp": null,
+    "ortools": null,
+    "highspy": null,
+    "recommended_phase1_solver": "HiGHS via scipy.optimize.milp"
+  },
+  "versions": {
+    "python": "3.12.16",
+    "pqc_planner": "0.1.0",
+    "generator_version": "0.1.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3"
+  },
+  "preregistration_sha256": "46e5ab1114e91dea42f45d51fb06698bd9eeba59ed450903900b96ba006cbfbb",
+  "files": {
+    "smoke_summary.csv": {
+      "sha256": "8080260b71d3b107e595c7b2a1bad8cfb7fee60a6d8b5be9ab676a43a56ad69e",
+      "rows": 40,
+      "columns": [
+        "run_label",
+        "data_label",
+        "archetype",
+        "seed",
+        "policy",
+        "n_assets",
+        "n_transition_required",
+        "n_transitioned",
+        "n_unscheduled",
+        "transition_rate",
+        "rhey_weighted",
+        "rhey_unweighted",
+        "rhey_no_action",
+        "rhey_normalized",
+        "rhey_reduction_vs_no_action",
+        "crs",
+        "aec_mean",
+        "aec_mean_transition_required",
+        "evidence_gate_pass_rate",
+        "budget_total_ncu",
+        "budget_used_ncu",
+        "budget_utilization",
+        "max_quarter_budget_utilization",
+        "workforce_capacity_pw",
+        "workforce_used_pw",
+        "workforce_utilization",
+        "max_quarter_workforce_utilization",
+        "max_quarter_change_window_utilization",
+        "budget_violations",
+        "workforce_violations",
+        "change_window_violations",
+        "rto_violations",
+        "rto_violation_minutes",
+        "rto_blocked_assets",
+        "precedence_violations",
+        "hybrid_adopted",
+        "hybrid_share",
+        "deadline_met",
+        "deadline_missed",
+        "deadline_compliance_rate",
+        "tier1_met",
+        "tier1_total",
+        "tier1_compliance_rate",
+        "tier2_compliance_rate",
+        "tier3_compliance_rate",
+        "unsched_rto_cap",
+        "unsched_precedence_blocked",
+        "unsched_capacity_or_horizon"
+      ]
+    }
+  },
+  "deterministic_csv": true
+}

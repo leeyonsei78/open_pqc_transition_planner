@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this repository or its artifacts, please cite it."
+title: "open_pqc_transition_planner: Time-Indexed Portfolio Planning for Post-Quantum Cryptography Transition (Phase 0 scaffold)"
+type: software
+version: "0.1.0"
+date-released: 2026-12-26
+license: MIT
+authors:
+  - family-names: Lee
+    given-names: Jongjae
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0001-2693-1482"
+repository-code: "https://github.com/leeyonsei78/open_pqc_transition_planner"
+url: "https://github.com/leeyonsei78/open_pqc_transition_planner"
+keywords:
+  - post-quantum cryptography
+  - PQC migration
+  - cryptographic bill of materials
+  - CBOM
+  - portfolio optimization
+  - mixed-integer programming
+  - audit evidence
+  - critical infrastructure
+  - financial institutions
+abstract: >-
+  Phase 0 scaffold (v0.1.0) for a reproducible synthetic benchmark of institution-wide
+  post-quantum cryptography transition planning: deterministic four-archetype CBOM generator
+  (bank 2,000 / insurer 1,200 / public agency 800 / fintech 500 synthetic assets), HNDL
+  exposure-years (RHEY) and audit-evidence (CRS, AEC) metrics, constraint checkers and five
+  baseline policies sharing one constraint-enforcing simulator. All data are synthetic; no
+  real-institution or personal data are used. The time-indexed MILP model is Phase 1.

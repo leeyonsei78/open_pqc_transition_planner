@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-transition-planner"
+version = "0.1.0"
+description = "Phase 0 scaffold for a time-indexed portfolio optimization model of post-quantum cryptography transition (synthetic data only)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Jongjae Lee" }]
+keywords = [
+    "post-quantum cryptography",
+    "PQC migration",
+    "CBOM",
+    "portfolio optimization",
+    "mixed-integer programming",
+    "audit evidence",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.0",
+    "jsonschema>=4.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+pqc-planner = "pqc_planner.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

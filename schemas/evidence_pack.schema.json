@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/leeyonsei78/open_pqc_transition_planner/schemas/evidence_pack.schema.json",
+  "title": "PQC Transition Audit-Evidence Pack (EV-01 .. EV-12)",
+  "description": "Machine-readable control -> evidence schema mapped to KR / US / EU / UK regimes. One pack lists the EV-01..EV-12 catalog, the provisional regime mapping, per-asset evidence records and AEC/CRS summary metrics. PROVISIONAL: jurisdiction mappings must be verified against primary sources before citation (see docs/evidence-mapping.md). All synthetic packs carry synthetic=true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pack_id",
+    "pack_version",
+    "generator_version",
+    "synthetic",
+    "archetype",
+    "seed",
+    "generated_by",
+    "mapping_status",
+    "regime_mapping",
+    "catalog",
+    "assets",
+    "summary"
+  ],
+  "properties": {
+    "pack_id": {"type": "string", "minLength": 1},
+    "pack_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "generator_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "synthetic": {"const": true},
+    "archetype": {"type": "string", "enum": ["bank", "insurer", "public_agency", "fintech"]},
+    "seed": {"type": "integer"},
+    "generated_by": {"type": "string", "minLength": 1},
+    "mapping_status": {"type": "string", "minLength": 1},
+    "regime_mapping": {
+      "type": "object",
+      "description": "Regime (jurisdiction) -> evidence IDs it relies on. PROVISIONAL mapping.",
+      "additionalProperties": false,
+      "required": ["KR-NIS", "KR-KISA", "KR-FSS", "EU-NIS2", "US-NIST", "UK-NCSC"],
+      "properties": {
+        "KR-NIS": {"$ref": "#/$defs/evidence_id_list"},
+        "KR-KISA": {"$ref": "#/$defs/evidence_id_list"},
+        "KR-FSS": {"$ref": "#/$defs/evidence_id_list"},
+        "EU-NIS2": {"$ref": "#/$defs/evidence_id_list"},
+        "US-NIST": {"$ref": "#/$defs/evidence_id_list"},
+        "UK-NCSC": {"$ref": "#/$defs/evidence_id_list"}
+      }
+    },
+    "catalog": {
+      "type": "array",
+      "description": "The fixed EV-01..EV-12 control -> evidence catalog (12 entries).",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {"$ref": "#/$defs/catalog_entry"}
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/asset_evidence"}
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n_assets", "n_required_items", "n_transition_required", "aec_mean", "crs", "evidence_gate_pass_rate"],
+      "properties": {
+        "n_assets": {"type": "integer", "minimum": 1},
+        "n_required_items": {"type": "integer", "minimum": 1},
+        "n_transition_required": {"type": "integer", "minimum": 0},
+        "aec_mean": {"type": "number", "minimum": 0, "maximum": 1},
+        "crs": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence_gate_pass_rate": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  },
+  "$defs": {
+    "evidence_id": {
+      "type": "string",
+      "enum": ["EV-01", "EV-02", "EV-03", "EV-04", "EV-05", "EV-06", "EV-07", "EV-08", "EV-09", "EV-10", "EV-11", "EV-12"]
+    },
+    "jurisdiction": {
+      "type": "string",
+      "enum": ["KR-NIS", "KR-KISA", "KR-FSS", "EU-NIS2", "US-NIST", "UK-NCSC"]
+    },
+    "evidence_id_list": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/evidence_id"},
+      "uniqueItems": true
+    },
+    "catalog_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "control_area", "artifact_type", "description", "source_ref", "jurisdictions"],
+      "properties": {
+        "evidence_id": {"$ref": "#/$defs/evidence_id"},
+        "control_area": {"type": "string", "minLength": 1},
+        "artifact_type": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "source_ref": {"type": "string", "minLength": 1},
+        "jurisdictions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/jurisdiction"},
+          "uniqueItems": true
+        }
+      }
+    },
+    "evidence_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "status",
+        "issued_at",
+        "expires_at",
+        "sha256",
+        "owner_role",
+        "reviewer_independent",
+        "jurisdiction_refs"
+      ],
+      "properties": {
+        "evidence_id": {"$ref": "#/$defs/evidence_id"},
+        "status": {"type": "string", "enum": ["valid", "partial", "missing"]},
+        "issued_at": {"type": ["string", "null"], "format": "date-time"},
+        "expires_at": {"type": ["string", "null"], "format": "date-time"},
+        "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "owner_role": {"type": "string", "minLength": 1},
+        "reviewer_independent": {"type": "boolean"},
+        "jurisdiction_refs": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/jurisdiction"},
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"status": {"const": "valid"}},
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "issued_at": {"type": "string", "minLength": 1},
+              "expires_at": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "reviewer_independent": {"const": true}
+            },
+            "required": ["issued_at", "expires_at", "sha256"]
+          }
+        }
+      ]
+    },
+    "asset_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "tier", "transition_required", "transitioned", "required_items", "aec"],
+      "properties": {
+        "asset_id": {"type": "string", "pattern": "^(BNK|INS|PUB|FIN)-[0-9]{4,}$"},
+        "tier": {"type": "string", "enum": ["T1", "T2", "T3"]},
+        "transition_required": {"type": "boolean"},
+        "transitioned": {"type": "boolean"},
+        "required_items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/evidence_record"}
+        },
+        "aec": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}
