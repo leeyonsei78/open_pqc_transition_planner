@@ -555,7 +555,7 @@ in-hindsight best fixed policy per scenario.
   [0.5×, 1.5×]: hybrid share decreases smoothly (e.g. insurer 0.389 → 0.219; bank 0.246 →
   0.150) and RHEY changes by at most 4–6% across the range; `h*` is therefore reported as
   "not reached in [0.5, 1.5]".
-- **Z stability (H5, Table 10, Figure 9):** across Z ∈ {2032, 2040, 2045} the priority order
+- **Z stability (H5, Table 10, Figure 5):** across Z ∈ {2032, 2040, 2045} the priority order
   (milestone ascending, tie-break by cleared credit) keeps Kendall τ-b 0.89–0.95 against the
   Z = 2035 order (mean 0.913, min 0.880) and top-10% set Jaccard 0.81–0.93. **H5 verdict:
   supported** (τ ≥ 0.8), with the thresholds reported above.
@@ -584,11 +584,11 @@ plans, seed 1000; full table in `phase2_e3_z_stability.csv`).
 
 ![Figure 4: E3 out-of-sample Monte Carlo RHEY distributions of the fixed seed-1000 plans (1,000 scenario draws per archetype; boxplots, whiskers 1.5 × IQR, outliers not drawn). Panels: Tier-1 bank (2,000 assets), life insurer (1,200), public agency (800) and fintech (500). For each archetype the six policies are deadline-first, Mosca-only, criticality-first, risk/cost greedy, hybrid-first-all and MILP-Full (proposed). Summary statistics (mean, SD, CVaR90, median, regret) are in Table 8.](results/phase2/figures/fig4_montecarlo_rhey.png)
 
-![Figure 9: E3 priority-rank stability across the quantum-arrival timeline Z (fast-solved plans, seed 1000). Left: Kendall τ-b between the priority order at each Z ∈ {2032, 2035, 2040, 2045} and the Z = 2035 order; the dashed line marks τ = 0.8. Right: top-10% priority-set Jaccard overlap against the Z = 2035 set. Values at Z ∈ {2032, 2040, 2045} are in Table 10.](results/phase2/figures/fig9_z_stability.png)
+![Figure 5: E3 priority-rank stability across the quantum-arrival timeline Z (fast-solved plans, seed 1000). Left: Kendall τ-b between the priority order at each Z ∈ {2032, 2035, 2040, 2045} and the Z = 2035 order; the dashed line marks τ = 0.8. Right: top-10% priority-set Jaccard overlap against the Z = 2035 set. Values at Z ∈ {2032, 2040, 2045} are in Table 10.](results/phase2/figures/fig9_z_stability.png)
 
 ### 6.4 E4 — Scalability
 
-Table 11 and Figure 5 report the E4 scalability results: solve time and gap to the LP
+Table 11 and Figure 6 report the E4 scalability results: solve time and gap to the LP
 relaxation bound as a function of estate size.
 
 | Instance | Solver | Seeds | Solve time (s) | Gap to LP bound | Restricted-MIP gap | x-vars full | Rows |
@@ -603,7 +603,7 @@ relaxation bound as a function of estate size.
 | Insurer 1,200 | exact MILP, 30 s | 2 | 31.1–31.4 | 2.16–10.31% | 1.7–10.1% | 40,624–41,862 | 32,383–34,232 |
 | Bank 2,000 | exact MILP | — | MemoryError | — | — | 89,359 | 55,549 |
 
-**Table 11.** E4 scalability (Figure 5). Gap to LP bound = (RHEY − RHEY_LP)/RHEY.
+**Table 11.** E4 scalability (Figure 6). Gap to LP bound = (RHEY − RHEY_LP)/RHEY.
 
 - The matheuristic solves the 2,000-asset bank in 20.6 s on average with a 1.49% mean gap to
   the LP bound (max 1.96%), and the 4,500-asset combined estate (exactly block-decomposable
@@ -615,13 +615,13 @@ relaxation bound as a function of estate size.
   gap in 20.6 s (well inside 60 s). No CBC run was possible: no CBC/PuLP installation was
   available in the environment.
 
-![Figure 5: E4 scalability. Left: solve time (s) against estate size (assets). Right: gap to the LP relaxation lower bound, (RHEY − RHEY_LP)/RHEY, against estate size. Series: LP-guided matheuristic (circles; 500–2,000 assets; mean of 5 seeds), block-decomposed matheuristic (square; 4,500 assets; mean of 5 seeds) and exact MILP with a 30 s time limit (triangles; two seeds at 500, 800 and 1,200 assets, overlapping in the runtime panel; no 2,000-asset point because the exact model exceeded the memory limit). Values are in Table 11.](results/phase2/figures/fig5_scalability.png)
+![Figure 6: E4 scalability. Left: solve time (s) against estate size (assets). Right: gap to the LP relaxation lower bound, (RHEY − RHEY_LP)/RHEY, against estate size. Series: LP-guided matheuristic (circles; 500–2,000 assets; mean of 5 seeds), block-decomposed matheuristic (square; 4,500 assets; mean of 5 seeds) and exact MILP with a 30 s time limit (triangles; two seeds at 500, 800 and 1,200 assets, overlapping in the runtime panel; no 2,000-asset point because the exact model exceeded the memory limit). Values are in Table 11.](results/phase2/figures/fig5_scalability.png)
 
 ### 6.5 E5 — Weight sensitivity
 
 Table 12 summarises rank stability under ±50% perturbations of the confidentiality or
 signature weight and under per-asset lognormal weight error (σ = 0.25, clipped [0.5, 1.5]),
-20 seeds × 4 archetypes (priority score = (w^C + w^S)/c^D). Figure 8 shows the corresponding
+20 seeds × 4 archetypes (priority score = (w^C + w^S)/c^D). Figure 7 shows the corresponding
 Kendall τ-b and top-100 Jaccard values for each perturbation and archetype.
 
 | Archetype | w^conf ×1.5 | w^conf ×0.5 | w^sig ×1.5 | w^sig ×0.5 | per-asset error |
@@ -640,11 +640,11 @@ Kendall τ-b and top-100 Jaccard values for each perturbation and archetype.
   lowers RHEY by only 0.3–1.6% relative to keeping the base plan — the plan is robust to
   moderate weight estimation error.
 
-![Figure 8: E5 weight sensitivity (mean over 20 seeds × 4 archetypes). Left: Kendall τ-b between the base priority ranking and the ranking under each perturbation. Right: top-100 Jaccard overlap. Perturbations: confidentiality weight ×1.5 and ×0.5 (w_conf_x1.5, w_conf_x0.5), signature weight ×1.5 and ×0.5 (w_sig_x1.5, w_sig_x0.5), and per-asset lognormal weight error (σ = 0.25, clipped to [0.5, 1.5]; asset_lognormal_error). Values are in Table 12.](results/phase2/figures/fig8_weight_sensitivity.png)
+![Figure 7: E5 weight sensitivity (mean over 20 seeds × 4 archetypes). Left: Kendall τ-b between the base priority ranking and the ranking under each perturbation. Right: top-100 Jaccard overlap. Perturbations: confidentiality weight ×1.5 and ×0.5 (w_conf_x1.5, w_conf_x0.5), signature weight ×1.5 and ×0.5 (w_sig_x1.5, w_sig_x0.5), and per-asset lognormal weight error (σ = 0.25, clipped to [0.5, 1.5]; asset_lognormal_error). Values are in Table 12.](results/phase2/figures/fig8_weight_sensitivity.png)
 
 ### 6.6 E6 — Regulatory deadline profiles
 
-Table 13 and Figure 6 report the mean normalised RHEY and deadline compliance under each
+Table 13 and Figure 8 report the mean normalised RHEY and deadline compliance under each
 deadline profile.
 
 | Profile | Bank RHEY / compliance | Insurer | Public | Fintech |
@@ -671,11 +671,11 @@ classes into T1/T2.
   no-deadline profile relaxes Tier-1 compliance to 0.60–0.74 and lowers RHEY by 0.2–4.0%,
   i.e. the hard deadlines cost relatively little exposure but force large re-planning.
 
-![Figure 6: E6 regulatory deadline profiles (2 seeds per archetype; mean values). Left: normalised RHEY by profile. Right: deadline compliance. Profiles: KR draft (kr_2026_draft, base), EU (eu_2025: T1/T2 2030Q4, T3 2035Q4), US (us_nist_8547: T1 2030Q4, T2 2031Q4, T3 2035Q4), UK (uk_ncsc_2025: T1/T2 2031Q4, T3 2035Q4) and no deadline. These profiles are simplified model parameters derived from [1–4], not statutory deadlines. Values are in Table 13.](results/phase2/figures/fig6_regulatory_scenarios.png)
+![Figure 8: E6 regulatory deadline profiles (2 seeds per archetype; mean values). Left: normalised RHEY by profile. Right: deadline compliance. Profiles: KR draft (kr_2026_draft, base), EU (eu_2025: T1/T2 2030Q4, T3 2035Q4), US (us_nist_8547: T1 2030Q4, T2 2031Q4, T3 2035Q4), UK (uk_ncsc_2025: T1/T2 2031Q4, T3 2035Q4) and no deadline. These profiles are simplified model parameters derived from [1–4], not statutory deadlines. Values are in Table 13.](results/phase2/figures/fig6_regulatory_scenarios.png)
 
 ### 6.7 E7 — Evidence gate and audit cost
 
-Table 14 and Figure 7 report the evidence gate fraction × evidence workload experiment.
+Table 14 and Figure 9 report the evidence gate fraction × evidence workload experiment.
 
 | Gate fraction | Workload × | RHEY | CRS | Gate pass rate (all TR) | Verified completion | Evidence debt | Audit cost vs Full |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -688,7 +688,7 @@ Table 14 and Figure 7 report the evidence gate fraction × evidence workload exp
 | 1.0 | 2.0 | 0.380 | 0.724 | 0.527 | **1.000** | 0 | +13.9% |
 
 **Table 14.** E7 evidence gate fraction × evidence workload (12 rows per cell: 4 archetypes ×
-3 seeds; Figure 7). Gate 0 = E2 `no_evidence`; gate 1 × workload 1 = E1 Full.
+3 seeds; Figure 9). Gate 0 = E2 `no_evidence`; gate 1 × workload 1 = E1 Full.
 
 - Under the full gate every completion claim carries a verified bundle (verified completion
   1.000); CRS rises from 0.479 (no gate) to 0.753.
@@ -698,7 +698,7 @@ Table 14 and Figure 7 report the evidence gate fraction × evidence workload exp
   above the frozen 10% threshold. Doubling the evidence workload raises RHEY by a further
   13.9% (workload 2× at full gate).
 
-![Figure 7: E7 evidence gate and audit cost (12 instances per point: 4 archetypes × 3 seeds). Left: mean normalised RHEY against evidence workload multiplier (0.5×, 1×, 2×) for gate fractions 0.5 (solid) and 1.0 (dashed); the dotted line is the gate-0 (no evidence work) reference from E2 no_evidence. Right: compliance readiness score (CRS) for the same settings. Under gate fraction 1.0, verified completion is 1.000. Values are in Table 14.](results/phase2/figures/fig7_evidence_gate.png)
+![Figure 9: E7 evidence gate and audit cost (12 instances per point: 4 archetypes × 3 seeds). Left: mean normalised RHEY against evidence workload multiplier (0.5×, 1×, 2×) for gate fractions 0.5 (solid) and 1.0 (dashed); the dotted line is the gate-0 (no evidence work) reference from E2 no_evidence. Right: compliance readiness score (CRS) for the same settings. Under gate fraction 1.0, verified completion is 1.000. Values are in Table 14.](results/phase2/figures/fig7_evidence_gate.png)
 
 ### 6.8 E8 — Propositions
 

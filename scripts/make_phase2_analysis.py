@@ -781,7 +781,7 @@ def make_figures(results: dict[str, Any]) -> list[str]:
     axes[0, 1].set_xlabel("Quarterly staffing multiplier (× K_q)"); axes[0, 1].set_ylabel("Normalised RHEY")
     axes[0, 1].set_title("RHEY vs staffing capacity")
     axes[1, 0].set_xlabel("Budget multiplier (× B)"); axes[1, 0].set_ylabel("Max-quarter budget utilisation")
-    axes[1, 0].axhline(1.0, color="k", ls="--", lw=0.8); axes[1, 0].set_title("Budget binds at high multiplier")
+    axes[1, 0].axhline(1.0, color="k", ls="--", lw=0.8); axes[1, 0].set_title("Budget binds at low multiplier")
     axes[1, 1].set_xlabel("Quarterly staffing multiplier (× K_q)"); axes[1, 1].set_ylabel("Max-quarter workforce utilisation")
     axes[1, 1].axhline(1.0, color="k", ls="--", lw=0.8); axes[1, 1].set_title("Staffing binds at low multiplier")
     fig.tight_layout()

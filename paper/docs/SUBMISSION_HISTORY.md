@@ -22,6 +22,10 @@ editors or rejection history (see the trace-check file
 - `paper/ijcip-submission` carries the IJCIP submission draft prepared on
   2026-12-26 (source: `paper/draft_en.md` → `paper/manuscript_draft_en.docx`).
   A follow-up commit on the same day added captions and embedded Figures 1–9.
+  A second follow-up commit on the same day corrected the Fig. 3 bottom-left
+  panel title (`Budget binds at high multiplier` → `Budget binds at low
+  multiplier`) and renumbered the figures in order of appearance (Figure 1–9;
+  source filenames keep their original `figN` IDs).
 - IJCIP is not listed in any active, rejected or 6-month-restricted entry of
   the submission ledger (`documents/논문_투고_원장_2026-12-21.md`): no overlap
   and no resubmission restriction.
@@ -42,6 +46,7 @@ editors or rejection history (see the trace-check file
 | Title/abstract/§1.1: scope framing around critical infrastructure protection, banking and finance, law and policy | front matter, §1.1 |
 | `scripts/build_manuscript.py`: soft-wrapped Markdown lines are joined into Word paragraphs; italic markup supported; A4, Times New Roman 11 pt | `scripts/build_manuscript.py` |
 | Figures 1–9: captions written from the figure contents; `![Figure N: ...](results/phase2/figures/figN_*.png)` anchors inserted in §6.1–§6.7 after the matching results; in-text `Figure N` references added for Figures 1, 5, 6, 7 and 8 (Figure 6 and 8 had none); builder embeds the PNG at 15.5 cm (inside the 16.0 cm A4 body width), centred, caption 10 pt kept on the same page; separate-upload copies `Figure_1.png`–`Figure_9.png` + mapping in `documents/ijcip-upload-20261226/figures/` | `paper/draft_en.md`, `scripts/build_manuscript.py` |
+| Fig. 3 title fix + figure renumbering by order of appearance: `fig3_bottleneck_curves.png`/`.pdf` regenerated with the bottom-left panel title `Budget binds at low multiplier` (the budget utilisation curve is at 1.0 for 0.50–0.75× B and falls at higher multipliers); all manuscript figure numbers (captions, prose, table captions) renumbered 1–9 in order of appearance (old 1–4 unchanged; old 9→5, 5→6, 8→7, 6→8, 7→9; source filenames unchanged); `figures/Figure_1.png`–`Figure_9.png` and `figures/README.md` remapped; `results/phase2/manifest_sha256.json` updated for the two fig3 entries only | `scripts/make_phase2_analysis.py`, `results/phase2/figures/fig3_bottleneck_curves.{png,pdf}`, `results/phase2/manifest_sha256.json`, `paper/draft_en.md`, `paper/manuscript_draft_en.docx` |
 
 Unchanged (sealed): `docs/PREREGISTRATION.md` (SHA-256 `46e5ab11…`),
 `results/smoke/smoke_summary.csv` (SHA-256 `8080260b…`), all experiment CSVs.
@@ -71,3 +76,15 @@ Unchanged (sealed): `docs/PREREGISTRATION.md` (SHA-256 `46e5ab11…`),
 6. **Keep rejection/candidate-journal history out of submission documents.**
    The package is scanned by `tmp/ijcip_20261226/verify_ijcip.py` (all XML
    parts) and the result is stored in `ijcip_traces_check.txt`.
+7. **Number figures in the order they appear.** The first packaging pass
+   numbered figures by source file ID, so the manuscript showed 1, 2, 3, 4, 9,
+   5, 8, 6, 7. Renumber captions, prose and table captions in one pass (use a
+   single-pass map to avoid collisions), keep the source filenames, remap the
+   separate-upload copies, and re-check that DOCX image, source PNG, upload
+   copy and manifest hash still agree.
+8. **Check panel titles against the data.** A figure panel title can contradict
+   the plotted data even when the axes, numbers and caption are right; the
+   Fig. 3 budget-utilisation panel was labelled "high multiplier" although
+   utilisation is 1.0 at 0.50–0.75× B and falls at higher multipliers. Fix the
+   generating script, regenerate only that figure, and update only its two
+   manifest entries.
