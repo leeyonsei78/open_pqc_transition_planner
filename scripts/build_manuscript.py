@@ -1,5 +1,15 @@
 #!/usr/bin/env python
-"""Build paper/manuscript_draft_en.docx from paper/draft_en.md (python-docx)."""
+"""Build the Word copy of the manuscript from paper/draft_en.md (python-docx).
+
+The Markdown draft is the source of truth. This builder joins soft-wrapped
+Markdown lines into single Word paragraphs, renders Markdown tables as Word
+tables, and applies the inline markup used in the draft (**bold**, *italic*,
+`code`).
+
+Usage:
+    python scripts/build_manuscript.py                 # paper/draft_en.md -> paper/manuscript_draft_en.docx
+    python scripts/build_manuscript.py IN.md OUT.docx  # explicit paths
+"""
 
 from __future__ import annotations
 
@@ -9,22 +19,36 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Pt, RGBColor
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+BODY_FONT = "Times New Roman"
+BODY_PT = 11
+TABLE_PT = 8.5
+HEADING_PT = {0: 18, 1: 15, 2: 13, 3: 12}
+
+_META_RE = re.compile(r"^\*\*(Author|Affiliation|E-mail|ORCID):\*\*")
+_NUMBERED_RE = re.compile(r"^\d+\.\s")
+_INLINE_RE = re.compile(
+    r"(\*\*.+?\*\*|`.+?`|(?<![\w*])\*(?!\s)[^*\n]+?(?<!\s)\*(?![\w*]))"
+)
 
 
 def _add_runs(par, text: str) -> None:
-    """Add text with **bold** and `code` inline markup."""
-    tokens = re.split(r"(\*\*.+?\*\*|`.+?`)", text)
-    for tok in tokens:
+    """Add text with **bold**, *italic* and `code` inline markup."""
+    for tok in _INLINE_RE.split(text):
         if not tok:
             continue
-        if tok.startswith("**") and tok.endswith("**"):
+        if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
             r = par.add_run(tok[2:-2])
             r.bold = True
-        elif tok.startswith("`") and tok.endswith("`"):
+        elif tok.startswith("`") and tok.endswith("`") and len(tok) > 2:
             r = par.add_run(tok[1:-1])
             r.font.name = "Consolas"
             r.font.size = Pt(9)
+        elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2:
+            r = par.add_run(tok[1:-1])
+            r.italic = True
         else:
             par.add_run(tok)
 
@@ -46,12 +70,45 @@ def _parse_table_row(line: str) -> list[str]:
     return [c.strip() for c in s.split("|")]
 
 
+def _is_block_start(lines: list[str], i: int) -> bool:
+    s = lines[i].strip()
+    if s == "" or s == "---" or s.startswith("#") or s.startswith("|") or s.startswith("```"):
+        return True
+    if s.startswith("- ") or _NUMBERED_RE.match(s) or _META_RE.match(s):
+        return True
+    return False
+
+
+def _set_style_font(style, name: str, size_pt: int, bold: bool | None = None) -> None:
+    style.font.name = name
+    style.font.size = Pt(size_pt)
+    style.font.color.rgb = RGBColor(0, 0, 0)
+    if bold is not None:
+        style.font.bold = bold
+    rpr = style.element.get_or_add_rPr()
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is not None:
+        for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+            rfonts.set(qn(attr), name)
+
+
 def build(md_path: Path, out_path: Path) -> None:
     lines = md_path.read_text(encoding="utf-8").splitlines()
     doc = Document()
-    style = doc.styles["Normal"]
-    style.font.name = "Calibri"
-    style.font.size = Pt(10.5)
+    _set_style_font(doc.styles["Normal"], BODY_FONT, BODY_PT)
+    for lvl, size in HEADING_PT.items():
+        style_name = "Title" if lvl == 0 else f"Heading {lvl}"
+        if style_name in [s.name for s in doc.styles]:
+            _set_style_font(doc.styles[style_name], BODY_FONT, size, bold=True)
+
+    for section in doc.sections:
+        section.page_width = Cm(21.0)
+        section.page_height = Cm(29.7)
+        for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+            setattr(section, side, Cm(2.5))
+
+    title_text: str | None = None
+    keywords_text: str | None = None
 
     in_code = False
     i = 0
@@ -69,6 +126,10 @@ def build(md_path: Path, out_path: Path) -> None:
             run = par.add_run(line)
             run.font.name = "Consolas"
             run.font.size = Pt(9)
+            i += 1
+            continue
+
+        if stripped == "":
             i += 1
             continue
 
@@ -94,51 +155,76 @@ def build(md_path: Path, out_path: Path) -> None:
                         par = cell.paragraphs[0]
                         _add_runs(par, txt)
                         for run in par.runs:
-                            run.font.size = Pt(8.5)
+                            if run.font.size is None:
+                                run.font.size = Pt(TABLE_PT)
                             if r_i == 0:
                                 run.bold = True
                 doc.add_paragraph()
             continue
 
-        if stripped.startswith("# "):
-            p = doc.add_heading(stripped[2:].strip(), level=0)
+        if stripped == "---":
             i += 1
             continue
+
         if stripped.startswith("### "):
-            doc.add_heading(stripped[4:].strip(), level=3)
+            doc.add_heading(stripped[4:].strip(), level=2)
             i += 1
             continue
         if stripped.startswith("## "):
             doc.add_heading(stripped[3:].strip(), level=1)
             i += 1
             continue
-        if stripped == "---":
+        if stripped.startswith("# "):
+            title_text = stripped[2:].strip()
+            doc.add_heading(title_text, level=0)
             i += 1
             continue
+
         if stripped.startswith("- "):
+            parts = [stripped[2:].strip()]
+            i += 1
+            while i < n and not _is_block_start(lines, i):
+                parts.append(lines[i].strip())
+                i += 1
             p = doc.add_paragraph(style="List Bullet")
-            _add_runs(p, stripped[2:].strip())
-            i += 1
+            _add_runs(p, " ".join(parts))
             continue
-        if re.match(r"^\d+\.\s", stripped):
+
+        if _NUMBERED_RE.match(stripped):
+            parts = [re.sub(r"^\d+\.\s", "", stripped)]
+            i += 1
+            while i < n and not _is_block_start(lines, i):
+                parts.append(lines[i].strip())
+                i += 1
             p = doc.add_paragraph(style="List Number")
-            _add_runs(p, re.sub(r"^\d+\.\s", "", stripped))
-            i += 1
+            _add_runs(p, " ".join(parts))
             continue
-        if stripped.startswith("**Table") and stripped.endswith("**"):
+
+        if _META_RE.match(stripped):
             p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            r = p.add_run(stripped[2:-2])
-            r.bold = True
-            r.font.size = Pt(9)
+            _add_runs(p, stripped)
             i += 1
             continue
-        if stripped == "":
-            i += 1
-            continue
-        p = doc.add_paragraph()
-        _add_runs(p, stripped)
+
+        # ordinary paragraph: join soft-wrapped continuation lines
+        parts = [stripped]
         i += 1
+        while i < n and not _is_block_start(lines, i):
+            parts.append(lines[i].strip())
+            i += 1
+        text = " ".join(parts)
+        p = doc.add_paragraph()
+        _add_runs(p, text)
+
+        if text.startswith("**Keywords:**") and keywords_text is None:
+            keywords_text = text.split("**Keywords:**", 1)[1].strip()
+
+    if title_text:
+        doc.core_properties.title = title_text
+    doc.core_properties.author = "Jongjae Lee"
+    doc.core_properties.last_modified_by = "Jongjae Lee"
+    if keywords_text:
+        doc.core_properties.keywords = keywords_text
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))

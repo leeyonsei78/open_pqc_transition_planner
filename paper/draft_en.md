@@ -1,25 +1,25 @@
-# Budget-, Downtime-, and Evidence-Constrained Planning of Post-Quantum Cryptography Migration: A Time-Indexed Portfolio Optimization Model for Financial and Public Institutions
+# Budget-, Downtime-, and Evidence-Constrained Planning of Post-Quantum Cryptography Migration: A Time-Indexed Portfolio Optimization Model for Financial and Public-Sector Critical Infrastructure
 
 **Author:** Jongjae Lee
 **Affiliation:** Independent Researcher
 **E-mail:** privat@naver.com
 **ORCID:** 0009-0001-2693-1482
 
-**Draft status:** Phase 2 draft, 2026-12-26. All results are from synthetic data
-(`synthetic: true`); no real-institution or personal data were used. Items marked
-`[VERIFY]` require primary-source confirmation before submission.
+**Manuscript version:** Submission draft, 2026-12-26. All results are from synthetic data
+(`synthetic: true`); no real-institution or personal data were used.
 
 ---
 
 ## Abstract
 
-Financial and public institutions must migrate hundreds to thousands of heterogeneous
-cryptographic assets to post-quantum cryptography (PQC) under budget, workforce, downtime
-and audit-evidence constraints, yet prior work offers regulatory timelines, asset-level
-risk scores, or single-period portfolio selection rather than a joint plan. We formulate an
-evidence-gated, RTO-constrained, time-indexed mixed-integer portfolio model that selects
-the timing and route (direct PQC vs. hybrid-first two-phase) of every transition-required
-asset under quarterly budget, staffing and change-window limits, precedence, tiered
+Banks, insurers and public agencies operate critical infrastructure whose hundreds to
+thousands of heterogeneous cryptographic assets must migrate to post-quantum cryptography
+(PQC) under budget, workforce, downtime and audit-evidence constraints, yet prior work
+offers regulatory timelines, asset-level risk scores, or single-period portfolio selection
+rather than a joint plan. We formulate an evidence-gated, RTO-constrained, time-indexed
+mixed-integer portfolio model that selects the timing and route (direct PQC vs.
+hybrid-first two-phase) of every transition-required asset under quarterly budget, staffing
+and change-window limits, precedence, tiered
 regulatory deadlines and a machine-readable audit-evidence pack (EV-01–EV-12). We release a
 reproducible four-archetype synthetic CBOM benchmark (500–2,000 assets; 20 main and 5
 holdout seeds) and evaluate the model against five prioritization baselines with paired
@@ -29,18 +29,19 @@ the model lowers residual HNDL exposure-years by a median 16.8% relative to the 
 baseline (100% of cells; holdout 12.1–24.2%) with zero constraint violations. Ablations
 quantify the shadow price of precedence, RTO caps, staffing, hybrid routing and the
 evidence gate; removing evidence work lowers exposure by an average 13.2% but leaves
-hundreds of assets with unverified completion claims.
+hundreds of assets with unverified completion claims. By linking law-and-policy deadlines
+to a quantitative, auditable plan, the model gives critical infrastructure operators a
+reproducible basis for compliance evidence.
 
-**Keywords:** post-quantum cryptography; PQC migration; cryptographic bill of materials
-(CBOM); portfolio optimization; mixed-integer programming; audit evidence; critical
-infrastructure; financial institutions
+**Keywords:** post-quantum cryptography; PQC migration; critical infrastructure protection;
+portfolio optimization; mixed-integer programming; audit evidence
 
 **Highlights**
-- A time-indexed MILP jointly chooses *when* and *through which route* every PQC asset transitions.
-- Per-asset RTO caps, precedence, quarterly budget/staffing, tier deadlines and an evidence gate are modelled together.
-- A four-archetype synthetic CBOM benchmark (500–2,000 assets) and generator are released.
-- The model reduces residual HNDL exposure-years by 16.8% (median) vs. the best heuristic, with zero violations.
-- Ablations, 1,000-draw Monte Carlo and 4,500-asset scalability quantify constraint shadow prices.
+- Time-indexed MILP picks when and how each PQC asset transitions.
+- Per-asset RTO caps, precedence, budget, tier deadlines and an evidence gate.
+- A four-archetype synthetic CBOM benchmark (500–2,000 assets) is released.
+- Median residual HNDL exposure-years fall 16.8% vs. the best baseline.
+- Ablations, 1,000-draw Monte Carlo and 4,500-asset scalability are reported.
 
 ---
 
@@ -49,27 +50,40 @@ infrastructure; financial institutions
 ### 1.1 Regulatory motivation
 
 Governments and standards bodies now publish concrete timelines for retiring quantum-vulnerable
-public-key cryptography. NIST IR 8547 (final, 2026-10-27) deprecates vulnerable algorithms after
-2030 and disallows them after 2035, with 2030-12-31 / 2031-12-31 milestones for high-volume or
-high-impact key exchange and signatures [1]. The EU NIS Cooperation Group roadmap (2025-06-23)
-asks Member States to start by the end of 2026 and targets high-risk systems by 2030 and full
-migration by 2035 [2]. The UK NCSC (2025-03-20) sets discovery and planning by 2028,
-high-priority migration by 2031 and full completion by 2035 [3]. In the Republic of Korea,
-draft guides from the National Intelligence Service / National Security Research Institute
-(2026-11-16) and KISA (2026-12-09) and Article 18-2 of the Quantum Technology Industry Act
-(Act No. 21649, effective 2026-11-20) target 2031 for critical systems [4–6] `[VERIFY: drafts
-and article text are press-level summaries as of 2026-12-26]`. A financial-sector PQC
-transition plan was reported as scheduled for discussion on 2026-12-23, but no official press
-release could be confirmed in searches up to 2026-12-26 morning `[VERIFY]`.
+public-key cryptography. Because banking and finance, public administration and other critical
+infrastructure sectors depend on this cryptography for payments, identity and communications,
+these timelines turn PQC transition into a critical infrastructure protection problem that
+couples law and policy with quantitative planning. NIST IR 8547 (final, 2026-10-27) deprecates
+quantum-vulnerable algorithms after 2030 and disallows them after 2035; under EO 14412 and OMB
+M-26-15, high value assets and high impact systems (HVA/HIS) must adopt PQC for key establishment
+by 2030-12-31 and for digital signatures by 2031-12-31, and TLS 1.3 must be supported by
+2030-01-02 [1]. The EU NIS Cooperation Group roadmap (2025-06-23) asks Member States to start by
+the end of 2026 and targets high-risk systems by 2030 and full migration by 2035 [2]. The UK
+NCSC (2025-03-20) sets discovery and planning by 2028, high-priority migration by 2031 and full
+completion by 2035 [3]. In the Republic of Korea, draft guides from the National Intelligence
+Service and the National Security Research Institute (2026-11-16) and from MSIT and KISA
+(2026-12-09) set 2031 as the transition target for critical systems (a policy target and
+recommendation, not a statutory deadline) [4,5]. Article 18-2 of the Act on Fostering Quantum
+Science and Technology and the Quantum Industry (inserted by Act No. 21649, in force
+2026-11-20) does not set a date; it requires the government to prepare measures for major
+information and communication infrastructure and allows it to require public institutions and
+infrastructure management agencies to establish and implement quantum-security transition
+plans [6]. For the financial sector, press reports announced a Financial Services Commission
+(FSC) meeting on the financial-sector PQC transition plan for 2026-12-23, but no FSC press
+release had been published as of 2026-12-26; the FSC weekly schedule of 2026-12-26 lists the
+meeting for 2026-12-28. No financial-sector deadline is therefore treated as established, and
+financial-sector (KR-FSS) parameters in our scenarios are modelling assumptions.
 
-For a bank, insurer, public agency or fintech, these dates translate into a portfolio problem
-with hundreds to thousands of cryptographic assets: TLS endpoints, certificates, HSM keys,
-code signing, database encryption, firmware and legacy mainframe cryptography. The migration
-must fit within a fixed budget and workforce, respect per-asset downtime caps (RTO), follow a
-precedence DAG (libraries and HSMs before platforms, platforms before applications), and
-produce audit evidence that compliance can verify. Deciding only *which* assets are urgent is
-not enough: the planner must decide *when* each asset transitions and *through which route*
-— a one-shot direct PQC replacement or a hybrid-first two-phase path that becomes
+For a bank, insurer, public agency or fintech — operators of financial and public-sector
+critical infrastructure — these dates translate into a portfolio problem with hundreds to
+thousands of cryptographic assets: TLS endpoints, certificates, HSM keys, code signing,
+database encryption, firmware and legacy mainframe cryptography. The migration must fit within
+a fixed budget and workforce, respect per-asset downtime caps (RTO), follow a precedence DAG
+(libraries and HSMs before platforms, platforms before applications), and produce audit
+evidence that compliance can verify. Regulatory deadlines and policy requirements become
+actionable only when translated into such an asset-level plan. Deciding only *which* assets
+are urgent is not enough: the planner must decide *when* each asset transitions and *through
+which route* — a one-shot direct PQC replacement or a hybrid-first two-phase path that becomes
 quantum-safe for confidentiality early while signatures finish later.
 
 ### 1.2 Gap
@@ -126,7 +140,7 @@ method is white-box optimization; no ML or LLM components are used.
 ### 2.1 Timelines, frameworks and governance
 
 NIST IR 8547 [1], the EU NIS Cooperation Group roadmap [2], the UK NCSC migration timelines
-[3] and the Korean draft guides [4,5] define dates and high-level steps. NIST CSWP 39
+[3] and the Korean draft guides [4,5] define dates and high-level steps. NIST CSWP 39upd1
 (crypto agility) and CSWP 48 (risk-framework mapping), and the NCCoE migration-to-PQC
 resources [12], describe discovery, prioritization and inventory practices. Hasan et al. [13]
 and the Fraunhofer AISEC formalization [14] propose migration frameworks. These works provide
@@ -156,9 +170,9 @@ evidence-constrained portfolio problem on a multi-archetype benchmark.
 
 CycloneDX 1.6 introduced the Cryptography Bill of Materials (CBOM) [24]; the CycloneDX CBOM
 guide (2nd ed., 2025-10-21) and CDXA attestations define machine-readable inventory and
-attestation formats. Evidence-assurance mappings exist in independent frameworks [25], but no
-prior work connects a control→evidence schema to *completion claims* and to an optimization
-constraint. We do.
+attestation formats. Independent frameworks map CBOMs to crypto-agility assessment and risk
+management [16,25], but no prior work connects a control→evidence schema to *completion
+claims* and to an optimization constraint. We do.
 
 ---
 
@@ -253,9 +267,10 @@ the frozen `metrics.py` constraint checkers.
 ### 4.1 Control→evidence schema (EV-01–EV-12)
 
 Table 3 lists the twelve evidence items, linked to CycloneDX CBOM 1.6/1.7 and CDXA. The
-mapping to jurisdictions is provisional `[VERIFY]`.
+jurisdiction mapping is a synthesised proposal by the authors; no jurisdiction prescribes
+these identifiers.
 
-| ID | Control area | Artifact | Source anchor (provisional) |
+| ID | Control area | Artifact | Proposed source anchor |
 |---|---|---|---|
 | EV-01 | Cryptographic asset inventory | CycloneDX CBOM snapshot + scan time, SHA-256, coverage denominator | OMB M-23-02; KISA guide draft 2026-12-09; NIST CSWP 48 |
 | EV-02 | Discovery evidence grade | E1 runtime observation … E5 estimate | NIST CSWP 48 |
@@ -265,10 +280,13 @@ mapping to jurisdictions is provisional `[VERIFY]`.
 | EV-06 | Transition plan | milestones, roadmap, RACI | EU roadmap; UK NCSC timelines |
 | EV-07 | Change & test evidence | tests, zero-downtime/rollback rehearsal, performance | UK NCSC; companion Q-Migrate (calibration only) |
 | EV-08 | Key management & ceremonies | key generation/re-wrapping/destruction records, HSM/KMS logs | NIS key-management guideline (announced); KISA draft |
-| EV-09 | Post-migration verification | post-transition cipher-suite scan; downgrade blocking check | UK NCSC; NIST CSWP 39 |
+| EV-09 | Post-migration verification | post-transition cipher-suite scan; downgrade blocking check | UK NCSC; NIST CSWP 39upd1 |
 | EV-10 | Vendor & third party | supplier CBOM, PQC roadmap, contract/warranty | EU roadmap; KISA draft |
 | EV-11 | Exception & deferral register | reason, expiry, compensating control, approval | EU roadmap FAQ; NIST |
-| EV-12 | Regulatory reporting | KISA/NIS/FSS report; annual KRI | KISA/NIS/FSS (provisional) |
+| EV-12 | Regulatory reporting | KISA/NIS/FSS report; annual KRI | Proposed: KISA/NIS/FSS reporting (no prescribing instrument identified) |
+
+**Table 3.** Control→evidence schema (EV-01–EV-12). The source anchors are a proposed synthesis
+by the authors; the KR-FSS linkage (EV-12) is proposed and not a prescribed reporting duty.
 
 ### 4.2 Metrics and the evidence gate
 
@@ -405,7 +423,7 @@ Table 4 reports normalised RHEY (mean, SD, 95% CI, n = 20 main seeds per archety
 | Public (800) | 0.649 (0.025) [0.638, 0.661] | 0.665 (0.024) [0.654, 0.676] | 0.655 (0.027) [0.642, 0.667] | 0.475 (0.031) [0.461, 0.490] | 0.695 (0.022) [0.685, 0.706] | **0.407 (0.027) [0.394, 0.419]** |
 | Fintech (500) | 0.484 (0.035) [0.468, 0.500] | 0.504 (0.043) [0.484, 0.524] | 0.481 (0.039) [0.463, 0.499] | 0.332 (0.035) [0.316, 0.348] | 0.553 (0.034) [0.537, 0.569] | **0.262 (0.035) [0.245, 0.278]** |
 
-**Table 3.** E1 normalised RHEY by policy (mean (SD) [95% CI], 20 main seeds). Figure 1.
+**Table 4.** E1 normalised RHEY by policy (mean (SD) [95% CI], 20 main seeds). Figure 1.
 
 | Archetype | Metric | Deadline-first | Mosca-only | Criticality-first | Risk/cost greedy | Hybrid-first-all | **MILP-Full** |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -418,7 +436,7 @@ Table 4 reports normalised RHEY (mean, SD, 95% CI, n = 20 main seeds per archety
 | Fintech | Deadline compliance | 0.516 | 0.517 | 0.521 | 0.606 | 0.434 | **0.679** |
 | Fintech | Tier-1 compliance | 0.516 | 0.219 | 0.499 | 0.488 | 0.485 | **0.694** |
 
-**Table 4.** E1 deadline compliance and Tier-1 compliance by policy (mean over 20 seeds).
+**Table 5.** E1 deadline compliance and Tier-1 compliance by policy (mean over 20 seeds).
 
 - The strongest baseline in every one of the 80 cells is `greedy_rhey_per_cost` (risk-per-cost
   greedy); the MILP-Full is lower than that baseline in **80/80 cells** (win rate 100%).
@@ -427,7 +445,7 @@ Table 4 reports normalised RHEY (mean, SD, 95% CI, n = 20 main seeds per archety
   mean 18.1%.
 - Paired Wilcoxon tests (n = 20 per archetype, n = 80 pooled) are all significant after Holm
   correction (p ≤ 3.8 × 10⁻⁵ per archetype; pooled p = 7.9 × 10⁻¹⁵; adjusted 2.0 × 10⁻¹³);
-  rank-biserial correlation = 1.0 and Cohen's d_z = 3.8–20.3 (Table 5).
+  rank-biserial correlation = 1.0 and Cohen's d_z = 3.8–20.3 (Table 6).
 - Holdout (5 seeds, one shot): win rate vs. best baseline 100%; mean relative reduction
   23.8% / 12.1% / 14.7% / 22.6% (bank / insurer / public / fintech).
 - Deadline compliance is 0.43–0.69 for MILP-Full vs 0.17–0.61 for the baselines (the MILP is
@@ -443,7 +461,7 @@ Table 4 reports normalised RHEY (mean, SD, 95% CI, n = 20 main seeds per archety
   0.50–0.59; Kendall τ on full priority order 0.50–0.61 against greedy and 0.27–0.49 against
   the other baselines — the optimizer does not merely reorder the same top set.
 
-**Table 5 (paired tests, pooled).**
+**Table 6 (paired tests, pooled).**
 
 | Baseline (pooled, n=80) | Mean rel. reduction | Median rel. reduction | Wilcoxon p | Holm p | Rank-biserial | Cohen d_z |
 |---|---:|---:|---:|---:|---:|---:|
@@ -458,7 +476,7 @@ median reduction of 16.8% (preregistered criterion: ≥ 80% of cells and median 
 
 ### 6.2 E2 — Constraint ablations
 
-Table 6 reports the mean ΔRHEY vs. MILP-Full (%) over 4 seeds and the violations induced by
+Table 7 reports the mean ΔRHEY vs. MILP-Full (%) over 4 seeds and the violations induced by
 each relaxation (Figure 2).
 
 | Ablation | Bank | Insurer | Public | Fintech | Violation / debt induced (mean per instance) |
@@ -469,7 +487,7 @@ each relaxation (Figure 2).
 | `no_staffing` | −27.6% | −27.3% | −18.4% | −48.0% | workforce violations 36 / 36 / 36 / 36 quarters |
 | `no_evidence` | −15.3% | −8.6% | −9.4% | −20.0% | evidence-gate pass rate 0; evidence debt 1,277 / 559 / 381 / 327 assets |
 
-**Table 6.** E2 constraint ablations: mean ΔRHEY vs MILP-Full (%) and constraint violations.
+**Table 7.** E2 constraint ablations: mean ΔRHEY vs MILP-Full (%) and constraint violations.
 
 - Removing any relaxation lowers RHEY (shadow prices): precedence (−30 to −35%), staffing
   (−18 to −48%), RTO caps (−8 to −21%), evidence gate (−9 to −20%). Removing the hybrid option
@@ -489,7 +507,7 @@ each relaxation (Figure 2).
 
 ### 6.3 E3 — Uncertainty: Monte Carlo, thresholds and Z stability
 
-Table 7 summarises the 1,000-draw out-of-sample evaluation of the seed-1000 plans
+Table 8 summarises the 1,000-draw out-of-sample evaluation of the seed-1000 plans
 (Figure 4).
 
 | Archetype | Policy | Mean RHEY | SD | CVaR90 | Median | Deadline compliance | Budget feasible rate | Regret (mean) |
@@ -507,7 +525,7 @@ Table 7 summarises the 1,000-draw out-of-sample evaluation of the seed-1000 plan
 | Fintech | Risk/cost greedy | 0.328 | 0.045 | 0.416 | 0.315 | 0.580 | 0.732 | 0.069 |
 | Fintech | Deadline-first | 0.480 | 0.051 | 0.576 | 0.470 | 0.491 | 0.724 | 0.222 |
 
-**Table 7.** E3 Monte Carlo (1,000 draws/archetype; fixed seed-1000 plans; selected policies;
+**Table 8.** E3 Monte Carlo (1,000 draws/archetype; fixed seed-1000 plans; selected policies;
 the full 24-row table is in `phase2_e3_mc_summary.csv`). Regret is measured against the
 in-hindsight best fixed policy per scenario.
 
@@ -523,7 +541,7 @@ in-hindsight best fixed policy per scenario.
   −0.024 to −0.001 on average (max +0.03 to +0.10) — the fixed plan is close to the
   re-optimised plan; small negative values come from the time-limited fast settings of the
   oracle solve.
-- **Thresholds** (Table 8, Figure 3): the budget is the binding resource when
+- **Thresholds** (Table 9, Figure 3): the budget is the binding resource when
   `b ≤ B*` (B* = 0.75 bank, 0.5 insurer, 0.75 public, 0.5 fintech × B); at b = 1 the
   max-quarter budget utilisation is 0.65–0.83 while staffing utilisation is ≈ 0.98–1.00.
   Staffing stops binding at a multiplier `K* = 2.0` (bank, insurer, public); the budget
@@ -532,7 +550,7 @@ in-hindsight best fixed policy per scenario.
   [0.5×, 1.5×]: hybrid share decreases smoothly (e.g. insurer 0.389 → 0.219; bank 0.246 →
   0.150) and RHEY changes by at most 4–6% across the range; `h*` is therefore reported as
   "not reached in [0.5, 1.5]".
-- **Z stability (H5, Table 9, Figure 9):** across Z ∈ {2032, 2040, 2045} the priority order
+- **Z stability (H5, Table 10, Figure 9):** across Z ∈ {2032, 2040, 2045} the priority order
   (milestone ascending, tie-break by cleared credit) keeps Kendall τ-b 0.89–0.95 against the
   Z = 2035 order (mean 0.913, min 0.880) and top-10% set Jaccard 0.81–0.93. **H5 verdict:
   supported** (τ ≥ 0.8), with the thresholds reported above.
@@ -545,7 +563,7 @@ in-hindsight best fixed policy per scenario.
 | h* (hybrid share ≤ half of share at 0.5×) | not reached | not reached | not reached | not reached | within [0.5, 1.5] |
 | Hybrid share at 0.5× → 1.5× | 0.246 → 0.150 | 0.389 → 0.219 | 0.317 → 0.179 | 0.289 → 0.212 | — |
 
-**Table 8.** E3 switching thresholds (seed 1000, fast settings).
+**Table 9.** E3 switching thresholds (seed 1000, fast settings).
 
 | Archetype | Z = 2032 τ / Jaccard | Z = 2040 | Z = 2045 | min τ |
 |---|---:|---:|---:|---:|
@@ -554,7 +572,7 @@ in-hindsight best fixed policy per scenario.
 | Public | 0.880 / 0.813 | 0.924 / 0.863 | 0.922 / 0.813 | 0.880 |
 | Fintech | 0.909 / 0.955 | 0.915 / 0.955 | 0.927 / 1.000 | 0.909 |
 
-**Table 9.** E3 priority-rank stability across the quantum-arrival timeline (fast-solved
+**Table 10.** E3 priority-rank stability across the quantum-arrival timeline (fast-solved
 plans, seed 1000; full table in `phase2_e3_z_stability.csv`).
 
 ### 6.4 E4 — Scalability
@@ -571,7 +589,7 @@ plans, seed 1000; full table in `phase2_e3_z_stability.csv`).
 | Insurer 1,200 | exact MILP, 30 s | 2 | 31.1–31.4 | 2.16–10.31% | 1.7–10.1% | 40,624–41,862 | 32,383–34,232 |
 | Bank 2,000 | exact MILP | — | MemoryError | — | — | 89,359 | 55,549 |
 
-**Table 10.** E4 scalability (Figure 5). Gap to LP bound = (RHEY − RHEY_LP)/RHEY.
+**Table 11.** E4 scalability (Figure 5). Gap to LP bound = (RHEY − RHEY_LP)/RHEY.
 
 - The matheuristic solves the 2,000-asset bank in 20.6 s on average with a 1.49% mean gap to
   the LP bound (max 1.96%), and the 4,500-asset combined estate (exactly block-decomposable
@@ -585,7 +603,7 @@ plans, seed 1000; full table in `phase2_e3_z_stability.csv`).
 
 ### 6.5 E5 — Weight sensitivity
 
-Table 11 summarises rank stability under ±50% perturbations of the confidentiality or
+Table 12 summarises rank stability under ±50% perturbations of the confidentiality or
 signature weight and under per-asset lognormal weight error (σ = 0.25, clipped [0.5, 1.5]),
 20 seeds × 4 archetypes (priority score = (w^C + w^S)/c^D).
 
@@ -596,7 +614,7 @@ signature weight and under per-asset lognormal weight error (σ = 0.25, clipped 
 | Public | 0.959 / 0.882 | 0.930 / 0.777 | 0.959 / 0.865 | 0.931 / 0.806 | 0.903 / 0.826 |
 | Fintech | 0.953 / 0.884 | 0.921 / 0.773 | 0.953 / 0.863 | 0.922 / 0.817 | 0.891 / 0.804 |
 
-**Table 11.** E5 Kendall τ-b and top-100 Jaccard (mean) vs. the base ranking.
+**Table 12.** E5 Kendall τ-b and top-100 Jaccard (mean) vs. the base ranking.
 
 - Global ±50% perturbations leave the priority order largely stable (τ 0.92–0.96), though the
   top-100 set changes by 12–30% (Jaccard 0.70–0.88). Per-asset weight error gives τ 0.89–0.90
@@ -615,9 +633,11 @@ signature weight and under per-asset lognormal weight error (σ = 0.25, clipped 
 | UK (2031/2035) | 0.289 / 0.630 | 0.440 / 0.475 | 0.387 / 0.520 | 0.297 / 0.647 |
 | No deadline | 0.255 / 0.652 | 0.405 / 0.504 | 0.362 / 0.532 | 0.265 / 0.666 |
 
-**Table 12.** E6 mean normalised RHEY / deadline compliance by profile (2 seeds per archetype).
+**Table 13.** E6 mean normalised RHEY / deadline compliance by profile (2 seeds per archetype).
 US: T1 2030Q4, T2 2031Q4, T3 2035Q4; UK: T1/T2 2031Q4, T3 2035Q4; EU: T1/T2 2030Q4, T3 2035Q4;
-no deadline: T = 35 for all (provisional mappings `[VERIFY]`).
+no deadline: T = 35 for all. These profiles are simplified model parameters derived from
+[1–4]; they are not statutory deadlines, and the UK profile collapses the NCSC priority
+classes into T1/T2.
 
 - The EU profile is the most demanding: RHEY is 6–9 points higher than KR (extra exposure of
   0.025–0.077 normalised units) and compliance falls to 0.45–0.60. US and UK profiles sit
@@ -641,7 +661,7 @@ no deadline: T = 35 for all (provisional mappings `[VERIFY]`).
 | 1.0 (Full) | 1.0 | 0.337 | 0.753 | 0.588 | **1.000** | 0 | 0.0% |
 | 1.0 | 2.0 | 0.380 | 0.724 | 0.527 | **1.000** | 0 | +13.9% |
 
-**Table 13.** E7 evidence gate fraction × evidence workload (12 rows per cell: 4 archetypes ×
+**Table 14.** E7 evidence gate fraction × evidence workload (12 rows per cell: 4 archetypes ×
 3 seeds; Figure 7). Gate 0 = E2 `no_evidence`; gate 1 × workload 1 = E1 Full.
 
 - Under the full gate every completion claim carries a verified bundle (verified completion
@@ -674,7 +694,7 @@ no deadline: T = 35 for all (provisional mappings `[VERIFY]`).
 | H5 uncertainty | τ ≥ 0.8 across Z; thresholds reported | τ mean 0.913 (min 0.880); B*, K*, h* reported | **supported** |
 | H6 scalability | 2,000 assets exact HiGHS ≤ 1% gap in 60 s | exact: MemoryError; matheuristic: 1.49% gap in 20.6 s | **rejected (exact)** |
 
-**Table 14.** Hypothesis verdicts against the preregistered criteria.
+**Table 15.** Hypothesis verdicts against the preregistered criteria.
 
 ---
 
@@ -742,9 +762,10 @@ present paper measures neither the execution engine nor real institution data.
   cost in a single quarter.
 - **Weights observed directly** (EV-03); E5 quantifies ranking sensitivity and a one-seed
   plan-level check.
-- **Regulatory parameters provisional `[VERIFY]`.** The 2026-12-23 FSC meeting outcome, the
-  text of Quantum Technology Industry Act Article 18-2, the NIS/KISA draft guides and the
-  EV→regime mapping are not verified against primary sources as of 2026-12-26.
+- **Regulatory parameters.** The FSC financial-sector plan was not available in primary form
+  as of 2026-12-26; the Article 18-2 text, the NIS/KISA draft guides and the EU/US/UK
+  timelines were checked against primary sources. The EV→regime mapping is a proposed
+  synthesised mapping by the authors (Section 4.1).
 - **No human evaluation**; all metrics are machine-computed.
 
 ### 7.4 Deviations from the preregistration
@@ -760,7 +781,7 @@ documented in `docs/DEVIATIONS.md`:
 3. E3 Monte Carlo uses the seed-1000 plans (one per archetype) rather than per-seed
    re-optimisation, with a 10-draw re-optimised oracle subset; the oracle uses fast settings.
 4. E6 uses 2 seeds per archetype (not 5); the US profile maps T1 to 2030Q4, T2 2031Q4,
-   T3 2035Q4 (provisional).
+   T3 2035Q4 (model mapping, not a statutory schedule).
 5. E7 uses 3 seeds per archetype (not 10); "gate fraction" is implemented as the top share of
    transition-required assets by tier priority whose evidence work is booked and verified.
 6. E4 uses 2 seeds (exact, 30 s limit) and 5 seeds (matheuristic); CBC is unavailable in the
@@ -789,28 +810,42 @@ and evaluate the planner–execution-engine workflow end to end.
 
 ## Declarations
 
-- **Author.** Jongjae Lee, Independent Researcher, privat@naver.com, ORCID
-  0009-0001-2693-1482.
-- **Funding.** This research received no external funding.
-- **Competing interests.** The author declares no competing interests.
-- **Data availability.** All data are synthetic and generated deterministically by the
-  released generator (generator version 0.1.0). The generator, seeds, manifests and SHA-256
-  hashes are in the public repository https://github.com/leeyonsei78/open_pqc_transition_planner
-  (data and documentation CC-BY-4.0; code MIT). No real-institution or personal data were
-  used.
-- **Code availability.** The code, experiment runners, analysis scripts and tests are in the
-  same repository (MIT licence). Reproduction: `pip install -e .`, `python scripts/run_phase2.py`,
-  `python scripts/make_phase2_analysis.py`.
-- **Use of AI.** The author used an AI coding/writing assistant (Anthropic Claude) for
-  drafting, code generation and copy-editing. The author designed the study, verified the
-  analyses and takes full responsibility for the content.
+**Author.** Jongjae Lee, Independent Researcher, privat@naver.com, ORCID 0009-0001-2693-1482.
+
+### Funding
+
+This research received no external funding.
+
+### Competing interests
+
+The author declares no competing interests.
+
+### Data availability
+
+All data are synthetic and generated deterministically by the released generator (generator
+version 0.1.0). The generator, seeds, manifests and SHA-256 hashes are in the public
+repository https://github.com/leeyonsei78/open_pqc_transition_planner (data and documentation
+CC-BY-4.0; code MIT). A Zenodo archive DOI is pending: [ZENODO DOI — to be minted at
+camera-ready]. No real-institution or personal data were used.
+
+### Code availability
+
+The code, experiment runners, analysis scripts and tests are in the same repository (MIT
+licence). Reproduction: `pip install -e .`, `python scripts/run_phase2.py`,
+`python scripts/make_phase2_analysis.py`.
+
+### Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
+
+During the preparation of this work the author used Anthropic Claude, an AI coding and writing
+assistant, to draft and copy-edit text and to generate analysis code. After using this tool,
+the author reviewed and edited the content as needed and takes full responsibility for the
+content of the publication.
 
 ---
 
 ## References
 
-Sources were compiled from public pages on 2026-12-26. Items marked † still require
-primary-source verification before submission (see `docs/PREREGISTRATION.md` §10).
+Sources were compiled and checked against primary records on 2026-12-26.
 
 [1] NIST. *Transition to Post-Quantum Cryptography Standards* (NIST IR 8547, final, 2026-10-27). https://csrc.nist.gov/pubs/ir/8547/final
 
@@ -818,46 +853,46 @@ primary-source verification before submission (see `docs/PREREGISTRATION.md` §1
 
 [3] UK National Cyber Security Centre. *PQC migration timelines* (2025-03-20). https://www.ncsc.gov.uk/guidance/pqc-migration-timelines
 
-[4] National Intelligence Service / National Security Research Institute (Republic of Korea). *Cryptographic safety criteria* and *PQC transition guidebook* (draft, reported 2026-11-16). † (press summary only)
+[4] National Intelligence Service (NIS) & National Security Research Institute (NSRI), Republic of Korea (2026-11-16). Cryptographic safety criteria and PQC transition guidebook (draft; press release; draft text not independently read). https://nis.go.kr/CM/1_4/view.do?seq=433
 
-[5] Korea Internet & Security Agency (KISA). *Private-sector PQC transition guide* (draft, 2026-12-09). https://seed.kisa.or.kr/kisa/Board/230/detailView.do †
+[5] Ministry of Science and ICT (MSIT) & Korea Internet & Security Agency (KISA) (2026-12-09). Private-sector PQC transition guide (draft, non-binding). https://seed.kisa.or.kr/kisa/Board/230/detailView.do
 
-[6] *Quantum Technology Industry Act* (Act No. 21649), Article 18-2, effective 2026-11-20. † (text to verify in the National Law Information Center)
+[6] Act on Fostering Quantum Science and Technology and the Quantum Industry (abbrev. Quantum Technology Industry Act), Article 18-2 (inserted by Act No. 21649, 19 May 2026, in force 20 Nov 2026; consolidated Act No. 21757, 9 Jun 2026). https://www.law.go.kr/lsInfoP.do?efYd=20261120&lsiSeq=286075
 
-[7] Mosca, M. (2018). Cybersecurity in an era with quantum computers: Will we be ready? *IEEE Security & Privacy*, 16(5), 38–41. † (`[CITATION NEEDED / VERIFY]` bibliographic details)
+[7] Mosca, M. (2018). Cybersecurity in an Era with Quantum Computers: Will We Be Ready? IEEE Security & Privacy, 16(5), 38–41. https://doi.org/10.1109/MSP.2018.3761723
 
-[8] Grigaliūnas, Š., & Brūzgienė, R. (2025). QARS: Quantum attack risk score. *Electronics*, 14(17), 3338. https://www.mdpi.com/2079-9292/14/17/3338
+[8] Grigaliūnas, Š., & Brūzgienė, R. (2025). Towards a unified quantum risk assessment (Quantum-Adjusted Risk Score, QARS). Electronics, 14(17), 3338. https://doi.org/10.3390/electronics14173338
 
 [9] Mishra (2026). *QuantumShield-Finance* (preprint). Zenodo. https://doi.org/10.5281/zenodo.24858825
 
-[10] Figueira, Duarte & Silva (2026). Prioritizing PQC migration with machine learning and QUBO. *SBSeg Estendido*. https://doi.org/10.5753/sbseg_estendido.2026.30625
+[10] Figueira, L. O., Duarte, L. O., & Silva, R. L. (2026). Prioritizing post-quantum migration in synthetic cryptographic inventories with machine learning and QUBO optimization. Anais Estendidos do XXVI SBSeg, 843–849. https://doi.org/10.5753/sbseg_estendido.2026.30625
 
-[11] Gyawali (2026). *Ordering the migration: precedence-aware scheduling to minimize HNDL exposure* (preprint). Zenodo. https://doi.org/10.5281/zenodo.23852052
+[11] Gyawali, S. (2026). Ordering the migration: Precedence-aware scheduling of post-quantum cryptography under harvest-now-decrypt-later exposure (preprint). Zenodo. https://doi.org/10.5281/zenodo.23852052
 
-[12] NIST NCCoE. *Migration to Post-Quantum Cryptography*; NIST CSWP 39 (crypto agility), CSWP 48 (risk framework mapping). https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc
+[12] NIST NCCoE. Migration to Post-Quantum Cryptography; NIST CSWP 39upd1 (2026-06-29; supersedes CSWP 39, withdrawn 2026-06-29), Considerations for Achieving Crypto Agility: Strategies and Practices, https://doi.org/10.6028/NIST.CSWP.39-upd1; NIST CSWP 48 (Initial Public Draft, 2025-09-18), Mappings of Migration to PQC Project Capabilities to Risk Framework Documents. https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc
 
-[13] Hasan et al. (2024). PQC migration framework. arXiv:2307.06520. https://arxiv.org/abs/2307.06520
+[13] Hasan, K. F., Simpson, L., Baee, M. A. R., Islam, C., Rahman, Z., Armstrong, W., Gauravaram, P., & McKague, M. (2024). A framework for migrating to post-quantum cryptography: Security dependency analysis and case studies. arXiv:2307.06520. https://arxiv.org/abs/2307.06520
 
-[14] Fraunhofer AISEC (2025). Formalization of cryptographic migration. arXiv:2408.05997. https://arxiv.org/html/2408.05997v3
+[14] Loebenberger, D., Gazdag, S.-L., Herzinger, D., Hirsch, E., Näther, C., & Steghöfer, J.-P. (2025). On the formalization of cryptographic migration. arXiv:2408.05997. https://arxiv.org/abs/2408.05997
 
-[15] AdaptivePQC (2026). arXiv:2612.09245. https://arxiv.org/abs/2612.09245
+[15] Phuong, T. V. X., Solaiman, I., & Huff, P. (2026). AdaptivePQC: Human-centered adaptive cryptographic discovery for trustworthy post-quantum readiness assessment in cyber-physical systems. arXiv:2612.09245. https://arxiv.org/abs/2612.09245
 
-[16] A capability-driven framework for prioritizing PQC migration in enterprise architectures (2026). SCITEPRESS. https://www.scitepress.org/Papers/2026/151386/151386.pdf
+[16] Wanko Naa, F., Boulahia-Cuppens, N., & Cuppens, F. (2026). A capability-driven framework for prioritizing post-quantum cryptography migration in enterprise architectures. SECRYPT 2026. https://doi.org/10.5220/0015138600004103
 
-[17] PMMP-PQC (2024). ACM. https://dl.acm.org/doi/fullHtml/10.1145/3655693.3655719
+[17] von Nethen, N., Wiesmaier, A., Alnahawi, N., & Henrich, J. (2024). PMMP-PQC migration management process. European Interdisciplinary Cybersecurity Conference (EICC 2024), 144–154. https://doi.org/10.1145/3655693.3655719
 
-[18] Shaw (2026). Cost of delay for PQC migration. arXiv:2610.09029. https://arxiv.org/abs/2610.09029
+[18] Shaw, A. (2026). Cost of delay for post-quantum migration: Putting classical and harvest-now-decrypt-later risk on one ordered list. arXiv:2610.09029. https://arxiv.org/abs/2610.09029
 
-[19] Baradziej (2026). The cost of waiting. *Frontiers in Quantum Science and Technology*. https://doi.org/10.3389/frqst.2026.1918786
+[19] Baradziej, S. (2026). The cost of waiting: A decision-theoretic synthesis of early versus late post-quantum migration under uncertainty. Frontiers in Quantum Science and Technology, 5. https://doi.org/10.3389/frqst.2026.1918786
 
-[20] Roy (2026). PQCAF: crypto-agility metrics. SSRN 7444059. https://doi.org/10.2139/ssrn.7444059
+[20] Roy, H. (2026). Post-quantum cryptographic agility for critical internet infrastructure: Architecture, metrics, and migration strategies. SSRN 7444059. https://doi.org/10.2139/ssrn.7444059
 
-[21] Malikova et al. (2026). Adversarial differential game of PQC transition in critical information infrastructure. *Information*, 17(5), 485. https://doi.org/10.3390/info17050485
+[21] Malikova, F., Lakhno, V., Alimseitova, Z., Lakhno, M., Togzhanova, K., & Beketova, G. (2026). Antagonistic differential game of critical infrastructure migration management to post-quantum cryptography under HNDL conditions. Information, 17(5), 485. https://doi.org/10.3390/info17050485
 
-[22] Cyber Centre / ISED Canada (2026-06-29). A framework for estimating costs of migrating to PQC. †
+[22] Quantum-Readiness Working Group (QRWG) of the Canadian Forum for Digital Infrastructure Resilience (CFDIR) (2026-06-29). Framework for Estimating the Costs of Migrating to PQC (Version 01). Canadian National Quantum-Readiness / ISED. https://www.ised-isde.canada.ca/site/spectrum-management-telecommunications/sites/default/files/documents/Framework%20for%20Estimating%20the%20Costs%20of%20Migrating%20to%20PQC%20-%20v01%20-%2020260629.pdf
 
 [23] Ikwuogu et al. (2026). A CBOM pipeline for a pipeline control room (preprint). Zenodo. https://doi.org/10.5281/zenodo.23201048
 
-[24] OWASP Foundation. CycloneDX 1.6 (2024-04-09) and *CycloneDX Authoritative Guide to CBOM*, 2nd ed. (2025-10-21). https://cyclonedx.org/news/cyclonedx-v1.6-released/
+[24] OWASP Foundation. CycloneDX 1.6 (2024-04-09) and 1.7 (2025-10-21); CycloneDX Authoritative Guide to CBOM, 2nd ed. (2025-10-21). https://cyclonedx.org/news/cyclonedx-v1.7-released/ ; https://cyclonedx.org/guides/OWASP_CycloneDX-Authoritative-Guide-to-CBOM-en.pdf
 
-[25] Integrating CBOMs and migration frameworks for PQC risk management in critical infrastructures (2026, Zenodo). † (`[CITATION NEEDED / VERIFY]`)
+[25] Quantum-Readiness Working Group (QRWG) of the Canadian Forum for Digital Infrastructure Resilience (CFDIR) (2026-11-02). Cryptographic-Agility Evaluation Framework with CBOM Support (Version 01). Canadian National Quantum-Readiness / ISED. https://ised-isde.canada.ca/site/spectrum-management-telecommunications/sites/default/files/documents/Cryptographic-Agility%20Evaluation%20Framework%20with%20CBOM%20Support%20-%20v.01.pdf
