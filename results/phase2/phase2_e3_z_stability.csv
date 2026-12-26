@@ -1,0 +1,17 @@
+archetype,Z,n_tr,top10_n,top10_jaccard_vs_base,kendall_tau_b_vs_base,same_order
+bank,2032,1756,176,0.923497,0.885734,False
+bank,2035,1756,176,1,1,True
+bank,2040,1756,176,0.842932,0.89677,False
+bank,2045,1756,176,0.823834,0.89061,False
+insurer,2032,1077,108,0.815126,0.921481,False
+insurer,2035,1077,108,1,1,True
+insurer,2040,1077,108,0.928571,0.953109,False
+insurer,2045,1077,108,0.928571,0.935933,False
+public_agency,2032,681,68,0.813333,0.879805,False
+public_agency,2035,681,68,1,1,True
+public_agency,2040,681,68,0.863014,0.923987,False
+public_agency,2045,681,68,0.813333,0.922121,False
+fintech,2032,430,43,0.954545,0.909037,False
+fintech,2035,430,43,1,1,True
+fintech,2040,430,43,0.954545,0.915,False
+fintech,2045,430,43,1,0.926991,False

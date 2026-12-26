@@ -1,0 +1,454 @@
+PHASE 2 NUMERIC DIGEST (synthetic data; run_label=phase2)
+
+-- E1 rhey_normalized
+policy         deadline_first  mosca_only  criticality_first  greedy_rhey_per_cost  hybrid_first_all  MILP-Full
+archetype                                                                                                      
+bank                   0.5113      0.5496             0.5245                0.3360            0.5735     0.2489
+insurer                0.6644      0.7083             0.6652                0.4850            0.7084     0.4318
+public_agency          0.6491      0.6648             0.6549                0.4751            0.6953     0.4066
+fintech                0.4839      0.5039             0.4812                0.3322            0.5529     0.2616
+
+-- E1 deadline_compliance_rate
+policy         deadline_first  mosca_only  criticality_first  greedy_rhey_per_cost  hybrid_first_all  MILP-Full
+archetype                                                                                                      
+bank                   0.4561      0.4438             0.4463                0.5757            0.3866     0.6858
+insurer                0.2009      0.2389             0.2183                0.3581            0.1664     0.4779
+public_agency          0.2432      0.2960             0.2526                0.3802            0.1987     0.5034
+fintech                0.5161      0.5171             0.5210                0.6055            0.4335     0.6793
+
+-- E1 tier1_compliance_rate
+policy         deadline_first  mosca_only  criticality_first  greedy_rhey_per_cost  hybrid_first_all  MILP-Full
+archetype                                                                                                      
+bank                   0.4871      0.1865             0.4638                0.4926            0.4650     0.6711
+insurer                0.3987      0.0937             0.3148                0.3650            0.3836     0.4651
+public_agency          0.4051      0.1242             0.3396                0.3810            0.3945     0.4951
+fintech                0.5164      0.2185             0.4987                0.4876            0.4846     0.6941
+
+-- E1 hybrid_share
+policy         deadline_first  mosca_only  criticality_first  greedy_rhey_per_cost  hybrid_first_all  MILP-Full
+archetype                                                                                                      
+bank                   0.1460      0.1525             0.1449                0.1223            0.9478     0.1989
+insurer                0.2040      0.2114             0.2089                0.1595            0.9426     0.2690
+public_agency          0.2123      0.1853             0.2009                0.1553            0.9292     0.2359
+fintech                0.1920      0.1946             0.1902                0.1934            0.9488     0.2386
+
+-- E1 budget_utilization
+policy         deadline_first  mosca_only  criticality_first  greedy_rhey_per_cost  hybrid_first_all  MILP-Full
+archetype                                                                                                      
+bank                   0.7779      0.7772             0.7776                0.7548            0.7913     0.7490
+insurer                0.6785      0.6766             0.6777                0.6516            0.6877     0.6499
+public_agency          0.7841      0.7794             0.7841                0.7491            0.7968     0.7454
+fintech                0.5841      0.5815             0.5819                0.5614            0.6004     0.5557
+
+-- E1 workforce_utilization
+policy         deadline_first  mosca_only  criticality_first  greedy_rhey_per_cost  hybrid_first_all  MILP-Full
+archetype                                                                                                      
+bank                   0.9985      0.9986             0.9986                0.9958            0.9985     0.9959
+insurer                0.9966      0.9968             0.9966                0.9890            0.9965     0.9882
+public_agency          0.9940      0.9943             0.9945                0.9804            0.9948     0.9828
+fintech                0.9898      0.9890             0.9899                0.9825            0.9900     0.9788
+
+-- E1 crs
+policy         deadline_first  mosca_only  criticality_first  greedy_rhey_per_cost  hybrid_first_all  MILP-Full
+archetype                                                                                                      
+bank                   0.7548      0.7057             0.7488                0.7921            0.7221     0.8040
+insurer                0.6755      0.6322             0.6702                0.7106            0.6495     0.6952
+public_agency          0.6666      0.6255             0.6583                0.6975            0.6408     0.6938
+fintech                0.7857      0.7503             0.7870                0.8120            0.7505     0.8182
+
+=== E1 tests
+            group                baseline  n_pairs  mean_rel_reduction  median_rel_reduction   p_value    p_holm  rank_biserial  cohens_dz  win_rate
+0            bank          deadline_first       20            0.513130              0.514519  0.000002  0.000038              1   17.86170         1
+1            bank              mosca_only       20            0.546739              0.543542  0.000002  0.000038              1   13.95200         1
+2            bank       criticality_first       20            0.525226              0.527889  0.000002  0.000038              1   15.23300         1
+3            bank    greedy_rhey_per_cost       20            0.259114              0.259880  0.000002  0.000038              1    8.81848         1
+4            bank        hybrid_first_all       20            0.565951              0.564225  0.000002  0.000038              1   20.07690         1
+5         insurer          deadline_first       20            0.350133              0.352565  0.000002  0.000038              1   15.39740         1
+6         insurer              mosca_only       20            0.390146              0.393431  0.000002  0.000038              1   12.46800         1
+7         insurer       criticality_first       20            0.350830              0.345245  0.000002  0.000038              1   13.98760         1
+8         insurer    greedy_rhey_per_cost       20            0.109228              0.115379  0.000002  0.000038              1    4.05910         1
+9         insurer        hybrid_first_all       20            0.390556              0.392469  0.000002  0.000038              1   20.30240         1
+10  public_agency          deadline_first       20            0.373114              0.370898  0.000002  0.000038              1    7.54613         1
+11  public_agency              mosca_only       20            0.388235              0.390318  0.000002  0.000038              1    9.43486         1
+12  public_agency       criticality_first       20            0.378744              0.368865  0.000002  0.000038              1    8.11439         1
+13  public_agency    greedy_rhey_per_cost       20            0.143621              0.138142  0.000002  0.000038              1    4.14514         1
+14  public_agency        hybrid_first_all       20            0.414893              0.408043  0.000002  0.000038              1    9.24584         1
+15        fintech          deadline_first       20            0.460011              0.464474  0.000002  0.000038              1    7.77613         1
+16        fintech              mosca_only       20            0.480477              0.487886  0.000002  0.000038              1    6.58177         1
+17        fintech       criticality_first       20            0.456692              0.459549  0.000002  0.000038              1    7.26694         1
+18        fintech    greedy_rhey_per_cost       20            0.213578              0.214341  0.000002  0.000038              1    4.74358         1
+19        fintech        hybrid_first_all       20            0.527541              0.534579  0.000002  0.000038              1    9.81559         1
+20         pooled          deadline_first       80            0.424097              0.424349  0.000000  0.000000              1    8.63073         1
+21         pooled              mosca_only       80            0.451399              0.431753  0.000000  0.000000              1    7.72940         1
+22         pooled       criticality_first       80            0.427873              0.419569  0.000000  0.000000              1    7.62375         1
+23         pooled    greedy_rhey_per_cost       80            0.181385              0.168151  0.000000  0.000000              1    3.84273         1
+24         pooled        hybrid_first_all       80            0.474735              0.472128  0.000000  0.000000              1    9.98376         1
+25           bank  best_baseline_per_cell       20            0.259114              0.259880  0.000002       NaN              1    8.81848         1
+26        insurer  best_baseline_per_cell       20            0.109228              0.115379  0.000002       NaN              1    4.05910         1
+27  public_agency  best_baseline_per_cell       20            0.143621              0.138142  0.000002       NaN              1    4.14514         1
+28        fintech  best_baseline_per_cell       20            0.213578              0.214341  0.000002       NaN              1    4.74358         1
+29         pooled  best_baseline_per_cell       80            0.181385              0.168151  0.000000       NaN              1    3.84273         1
+
+=== E1 holdout
+       archetype  n_seeds  milp_mean  best_base_mean  win_rate_vs_best  mean_rel_reduction_vs_best  median_rel_reduction_vs_best  greedy_mean
+0           bank        5     0.2605          0.3417                 1                      0.2376                        0.2416       0.3417
+1        insurer        5     0.4261          0.4852                 1                      0.1214                        0.1213       0.4852
+2  public_agency        5     0.3968          0.4651                 1                      0.1470                        0.1444       0.4651
+3        fintech        5     0.2494          0.3230                 1                      0.2261                        0.2361       0.3230
+
+=== E1 priority agreement (seed 1000)
+        archetype              baseline  n_tr  top10_n  top10_jaccard  kendall_tau_b
+0            bank        deadline_first  1756      176          0.162          0.311
+1            bank            mosca_only  1756      176          0.173          0.312
+2            bank     criticality_first  1756      176          0.177          0.294
+3            bank  greedy_rhey_per_cost  1756      176          0.537          0.598
+4            bank      hybrid_first_all  1756      176          0.154          0.347
+5         insurer        deadline_first  1077      108          0.180          0.371
+6         insurer            mosca_only  1077      108          0.227          0.494
+7         insurer     criticality_first  1077      108          0.220          0.414
+8         insurer  greedy_rhey_per_cost  1077      108          0.500          0.499
+9         insurer      hybrid_first_all  1077      108          0.180          0.396
+10  public_agency        deadline_first   681       68          0.236          0.406
+11  public_agency            mosca_only   681       68          0.214          0.459
+12  public_agency     criticality_first   681       68          0.259          0.379
+13  public_agency  greedy_rhey_per_cost   681       68          0.581          0.607
+14  public_agency      hybrid_first_all   681       68          0.204          0.408
+15        fintech        deadline_first   430       43          0.147          0.268
+16        fintech            mosca_only   430       43          0.132          0.306
+17        fintech     criticality_first   430       43          0.178          0.287
+18        fintech  greedy_rhey_per_cost   430       43          0.593          0.566
+19        fintech      hybrid_first_all   430       43          0.147          0.295
+
+=== E2 delta pct
+        ablation   bank  fintech  insurer  public_agency
+0  no_precedence -34.72   -30.64   -30.31         -31.87
+1         no_rto -21.37   -13.00    -8.15          -9.92
+2      no_hybrid  61.33    78.01    23.83          24.43
+3    no_staffing -27.64   -48.01   -27.29         -18.44
+4    no_evidence -15.29   -20.04    -8.62          -9.37
+
+=== E2 violations mean
+                             rto_violations  precedence_violations  workforce_violations  budget_violations  change_window_violations
+ablation      archetype                                                                                                              
+MILP-Full     bank                      0.0                    0.0                   0.0                0.0                       0.0
+              fintech                   0.0                    0.0                   0.0                0.0                       0.0
+              insurer                   0.0                    0.0                   0.0                0.0                       0.0
+              public_agency             0.0                    0.0                   0.0                0.0                       0.0
+no_evidence   bank                      0.0                    0.0                   0.0                0.0                       0.0
+              fintech                   0.0                    0.0                   0.0                0.0                       0.0
+              insurer                   0.0                    0.0                   0.0                0.0                       0.0
+              public_agency             0.0                    0.0                   0.0                0.0                       0.0
+no_hybrid     bank                      0.0                    0.0                   0.0                0.0                       0.0
+              fintech                   0.0                    0.0                   0.0                0.0                       0.0
+              insurer                   0.0                    0.0                   0.0                0.0                       0.0
+              public_agency             0.0                    0.0                   0.0                0.0                       0.0
+no_precedence bank                      0.0                  715.8                   0.0                0.0                       0.0
+              fintech                   0.0                  171.8                   0.0                0.0                       0.0
+              insurer                   0.0                  382.8                   0.0                0.0                       0.0
+              public_agency             0.0                  240.2                   0.0                0.0                       0.0
+no_rto        bank                    160.0                    0.0                   0.0                0.0                       0.0
+              fintech                  58.8                    0.0                   0.0                0.0                       0.0
+              insurer                  85.2                    0.0                   0.0                0.0                       0.0
+              public_agency            54.2                    0.0                   0.0                0.0                       0.0
+no_staffing   bank                      0.0                    0.0                  36.0                0.0                       0.0
+              fintech                   0.0                    0.0                  35.8                0.0                       0.0
+              insurer                   0.0                    0.0                  36.0                0.0                       0.0
+              public_agency             0.0                    0.0                  35.5                0.0                       0.0
+
+=== E2 evidence
+                             evidence_gate_pass_rate  evidence_debt_assets    crs
+ablation      archetype                                                          
+MILP-Full     bank                             0.683                  0.00  0.803
+              fintech                          0.672                  0.00  0.810
+              insurer                          0.479                  0.00  0.699
+              public_agency                    0.510                  0.00  0.696
+no_evidence   bank                             0.000               1276.75  0.479
+              fintech                          0.000                327.25  0.502
+              insurer                          0.000                559.25  0.478
+              public_agency                    0.000                381.00  0.457
+no_hybrid     bank                             0.599                  0.00  0.762
+              fintech                          0.537                  0.00  0.742
+              insurer                          0.413                  0.00  0.672
+              public_agency                    0.466                  0.00  0.675
+no_precedence bank                             0.730                  0.00  0.830
+              fintech                          0.695                  0.00  0.826
+              insurer                          0.554                  0.00  0.738
+              public_agency                    0.570                  0.00  0.735
+no_rto        bank                             0.718                  0.00  0.819
+              fintech                          0.691                  0.00  0.820
+              insurer                          0.495                  0.00  0.705
+              public_agency                    0.523                  0.00  0.700
+no_staffing   bank                             0.784                  0.00  0.851
+              fintech                          0.866                  0.00  0.894
+              insurer                          0.613                  0.00  0.766
+              public_agency                    0.602                  0.00  0.743
+
+=== E3 MC summary
+        archetype                policy  n_draws  rhey_norm_mean  rhey_norm_sd  rhey_norm_median  rhey_norm_p05  rhey_norm_p95  rhey_norm_cvar90  rhey_norm_worst  deadline_compliance_mean  budget_feasible_rate  budget_maxq_ratio_mean  budget_total_ratio_mean  regret_mean  regret_cvar90  regret_max
+0            bank             MILP-Full     1000          0.2725        0.0476            0.2566         0.2202         0.3593            0.3683           0.3941                    0.6445                 0.594                  1.0338                   0.9010       0.0000         0.0000      0.0000
+1            bank     criticality_first     1000          0.5548        0.0502            0.5464         0.4903         0.6436            0.6472           0.6660                    0.4162                 0.592                  1.0307                   0.9353       0.2823         0.2920      0.2937
+2            bank        deadline_first     1000          0.5402        0.0446            0.5299         0.4859         0.6204            0.6256           0.6453                    0.4271                 0.585                  1.0358                   0.9354       0.2677         0.2733      0.2733
+3            bank  greedy_rhey_per_cost     1000          0.3436        0.0438            0.3324         0.2914         0.4216            0.4291           0.4518                    0.5607                 0.596                  1.0254                   0.9057       0.0711         0.0770      0.0771
+4            bank      hybrid_first_all     1000          0.6005        0.0412            0.5916         0.5496         0.6748            0.6782           0.6948                    0.3585                 0.545                  1.0929                   0.9706       0.3280         0.3362      0.3364
+5            bank            mosca_only     1000          0.5549        0.0420            0.5452         0.5034         0.6302            0.6355           0.6544                    0.4382                 0.571                  1.0571                   0.9344       0.2824         0.2908      0.2911
+6         insurer             MILP-Full     1000          0.4605        0.0323            0.4486         0.4264         0.5262            0.5273           0.5535                    0.4445                 0.692                  0.8888                   0.7677       0.0000         0.0000      0.0000
+7         insurer     criticality_first     1000          0.6795        0.0374            0.6761         0.6296         0.7435            0.7451           0.7626                    0.1873                 0.650                  0.9610                   0.8064       0.2190         0.2334      0.2375
+8         insurer        deadline_first     1000          0.6902        0.0365            0.6841         0.6439         0.7553            0.7573           0.7762                    0.1472                 0.648                  0.9581                   0.8102       0.2297         0.2415      0.2442
+9         insurer  greedy_rhey_per_cost     1000          0.5299        0.0317            0.5236         0.4907         0.5892            0.5900           0.6109                    0.3266                 0.697                  0.8963                   0.7704       0.0694         0.0758      0.0768
+10        insurer      hybrid_first_all     1000          0.7249        0.0346            0.7191         0.6814         0.7859            0.7880           0.8048                    0.1301                 0.626                  0.9945                   0.8313       0.2644         0.2756      0.2793
+11        insurer            mosca_only     1000          0.6709        0.0330            0.6656         0.6288         0.7304            0.7315           0.7506                    0.2473                 0.664                  0.9301                   0.7971       0.2104         0.2188      0.2212
+12  public_agency             MILP-Full     1000          0.3761        0.0359            0.3654         0.3402         0.4510            0.4527           0.4806                    0.4836                 0.556                  1.0870                   0.8986       0.0000         0.0000      0.0000
+13  public_agency     criticality_first     1000          0.6316        0.0339            0.6283         0.5908         0.6955            0.6970           0.7165                    0.2511                 0.503                  1.1699                   0.9451       0.2555         0.2633      0.2638
+14  public_agency        deadline_first     1000          0.6227        0.0371            0.6199         0.5773         0.6909            0.6927           0.7120                    0.2306                 0.497                  1.1786                   0.9431       0.2465         0.2574      0.2609
+15  public_agency  greedy_rhey_per_cost     1000          0.4224        0.0336            0.4155         0.3855         0.4901            0.4910           0.5154                    0.3928                 0.570                  1.0742                   0.8804       0.0463         0.0500      0.0501
+16  public_agency      hybrid_first_all     1000          0.6655        0.0350            0.6641         0.6216         0.7288            0.7306           0.7476                    0.1940                 0.486                  1.1985                   0.9681       0.2894         0.3003      0.3023
+17  public_agency            mosca_only     1000          0.6232        0.0333            0.6176         0.5853         0.6878            0.6896           0.7100                    0.3088                 0.555                  1.1091                   0.9280       0.2470         0.2524      0.2528
+18        fintech             MILP-Full     1000          0.2586        0.0463            0.2431         0.2060         0.3463            0.3521           0.3819                    0.6685                 0.727                  0.8423                   0.6761       0.0000         0.0000      0.0000
+19        fintech     criticality_first     1000          0.4658        0.0482            0.4525         0.4077         0.5531            0.5598           0.5849                    0.5054                 0.696                  0.8916                   0.7079       0.2072         0.2130      0.2137
+20        fintech        deadline_first     1000          0.4802        0.0513            0.4703         0.4135         0.5694            0.5760           0.5996                    0.4906                 0.724                  0.8670                   0.7076       0.2216         0.2325      0.2341
+21        fintech  greedy_rhey_per_cost     1000          0.3276        0.0446            0.3151         0.2739         0.4103            0.4158           0.4424                    0.5804                 0.732                  0.8407                   0.6829       0.0691         0.0723      0.0724
+22        fintech      hybrid_first_all     1000          0.5548        0.0426            0.5464         0.4998         0.6289            0.6343           0.6540                    0.4093                 0.671                  0.9402                   0.7448       0.2962         0.3033      0.3033
+23        fintech            mosca_only     1000          0.4592        0.0493            0.4439         0.4014         0.5501            0.5575           0.5844                    0.5437                 0.708                  0.8684                   0.6975       0.2006         0.2066      0.2110
+
+=== E3 MC variance
+        archetype            factor  eta_squared
+0            bank                 Z        0.591
+1            bank                 k        0.431
+2            bank  deadline_shift_q        0.002
+3            bank      budget_level        0.003
+4         insurer                 Z        0.542
+5         insurer                 k        0.459
+6         insurer  deadline_shift_q        0.000
+7         insurer      budget_level        0.001
+8   public_agency                 Z        0.561
+9   public_agency                 k        0.435
+10  public_agency  deadline_shift_q        0.000
+11  public_agency      budget_level        0.002
+12        fintech                 Z        0.558
+13        fintech                 k        0.435
+14        fintech  deadline_shift_q        0.003
+15        fintech      budget_level        0.003
+
+=== E3 oracle regret
+                 mean  median     max
+archetype                            
+bank          -0.0157 -0.0091  0.0348
+fintech       -0.0238 -0.0156  0.0344
+insurer       -0.0015 -0.0002  0.0955
+public_agency -0.0236 -0.0181  0.0748
+
+=== E3 z stability
+        archetype     Z  n_tr  top10_n  top10_jaccard_vs_base  kendall_tau_b_vs_base  same_order
+0            bank  2032  1756      176                  0.923                  0.886       False
+1            bank  2035  1756      176                  1.000                  1.000        True
+2            bank  2040  1756      176                  0.843                  0.897       False
+3            bank  2045  1756      176                  0.824                  0.891       False
+4         insurer  2032  1077      108                  0.815                  0.921       False
+5         insurer  2035  1077      108                  1.000                  1.000        True
+6         insurer  2040  1077      108                  0.929                  0.953       False
+7         insurer  2045  1077      108                  0.929                  0.936       False
+8   public_agency  2032   681       68                  0.813                  0.880       False
+9   public_agency  2035   681       68                  1.000                  1.000        True
+10  public_agency  2040   681       68                  0.863                  0.924       False
+11  public_agency  2045   681       68                  0.813                  0.922       False
+12        fintech  2032   430       43                  0.955                  0.909       False
+13        fintech  2035   430       43                  1.000                  1.000        True
+14        fintech  2040   430       43                  0.955                  0.915       False
+15        fintech  2045   430       43                  1.000                  0.927       False
+
+=== E3 thresholds
+        archetype     sweep  mult  rhey_normalized  rhey_weighted  rhey_no_action  budget_utilization  max_quarter_budget_utilization  workforce_utilization  max_quarter_workforce_utilization  hybrid_share  deadline_compliance_rate  tier1_compliance_rate  n_transitioned  solver_lp_bound_rhey_normalized  solver_rhey_gap_vs_bound  solver_runtime_s
+0            bank    budget  0.50            0.360        350.869         974.107               0.997                           1.000                  0.682                              0.867         0.145                     0.562                  0.562             987                            0.358                     0.006            16.719
+1            bank    budget  0.75            0.259        251.925         974.107               0.988                           1.000                  0.986                              1.000         0.181                     0.687                  0.663            1206                            0.254                     0.017            24.937
+2            bank    budget  1.00            0.256        249.830         974.107               0.751                           0.827                  0.997                              1.000         0.181                     0.682                  0.663            1198                            0.253                     0.012            21.893
+3            bank    budget  1.25            0.258        251.749         974.107               0.600                           0.658                  0.996                              1.000         0.182                     0.678                  0.663            1191                            0.253                     0.020            22.019
+4            bank    budget  1.50            0.256        249.696         974.107               0.500                           0.551                  0.996                              1.000         0.181                     0.681                  0.659            1196                            0.253                     0.012            20.590
+5         fintech    budget  0.50            0.281         74.429         265.133               0.968                           1.000                  0.872                              0.992         0.238                     0.665                  0.640             286                            0.261                     0.071             6.955
+6         fintech    budget  0.75            0.245         64.960         265.133               0.743                           0.859                  0.984                              1.000         0.237                     0.698                  0.667             300                            0.233                     0.051             6.542
+7         fintech    budget  1.00            0.245         65.070         265.133               0.552                           0.651                  0.978                              0.998         0.239                     0.700                  0.694             301                            0.233                     0.052             9.813
+8         fintech    budget  1.25            0.249         65.968         265.133               0.440                           0.514                  0.975                              0.999         0.242                     0.702                  0.676             302                            0.233                     0.065             6.562
+9         fintech    budget  1.50            0.244         64.595         265.133               0.369                           0.437                  0.982                              0.999         0.240                     0.707                  0.667             304                            0.233                     0.045             6.447
+10        insurer    budget  0.50            0.517        292.572         566.034               0.980                           0.999                  0.758                              0.947         0.261                     0.412                  0.392             444                            0.511                     0.011            11.922
+11        insurer    budget  0.75            0.449        253.914         566.034               0.865                           0.956                  0.987                              0.999         0.290                     0.474                  0.444             510                            0.443                     0.012            11.944
+12        insurer    budget  1.00            0.447        252.828         566.034               0.650                           0.704                  0.989                              1.000         0.289                     0.475                  0.450             512                            0.443                     0.008            16.744
+13        insurer    budget  1.25            0.447        253.137         566.034               0.518                           0.591                  0.985                              1.000         0.289                     0.475                  0.452             512                            0.443                     0.009            11.946
+14        insurer    budget  1.50            0.448        253.468         566.034               0.433                           0.471                  0.988                              1.000         0.287                     0.473                  0.450             509                            0.443                     0.011            12.190
+15  public_agency    budget  0.50            0.466        155.277         333.292               0.981                           0.999                  0.663                              0.886         0.195                     0.421                  0.462             287                            0.458                     0.016             8.146
+16  public_agency    budget  0.75            0.371        123.721         333.292               0.961                           0.999                  0.955                              0.999         0.216                     0.524                  0.538             357                            0.362                     0.024             8.486
+17  public_agency    budget  1.00            0.366        121.977         333.292               0.748                           0.826                  0.986                              1.000         0.219                     0.523                  0.550             356                            0.361                     0.013            12.431
+18  public_agency    budget  1.25            0.367        122.379         333.292               0.595                           0.665                  0.979                              1.000         0.237                     0.521                  0.550             355                            0.361                     0.016             8.271
+19  public_agency    budget  1.50            0.368        122.683         333.292               0.498                           0.562                  0.984                              0.999         0.232                     0.518                  0.544             353                            0.361                     0.019             8.183
+20           bank    hybrid  0.50            0.249        242.345         974.107               0.750                           0.834                  0.997                              1.000         0.246                     0.687                  0.663            1206                            0.245                     0.014            20.750
+21           bank    hybrid  0.75            0.253        246.111         974.107               0.750                           0.827                  0.996                              1.000         0.206                     0.686                  0.661            1204                            0.250                     0.012            17.570
+22           bank    hybrid  1.00            0.256        249.830         974.107               0.751                           0.827                  0.997                              1.000         0.181                     0.682                  0.663            1198                            0.253                     0.012            21.893
+23           bank    hybrid  1.25            0.259        252.632         974.107               0.750                           0.822                  0.997                              1.000         0.165                     0.684                  0.661            1201                            0.257                     0.010            20.722
+24           bank    hybrid  1.50            0.265        258.196         974.107               0.750                           0.834                  0.995                              1.000         0.150                     0.676                  0.650            1187                            0.260                     0.020            16.745
+25        fintech    hybrid  0.50            0.239         63.251         265.133               0.549                           0.635                  0.975                              1.000         0.289                     0.707                  0.685             304                            0.225                     0.058             6.403
+26        fintech    hybrid  0.75            0.245         65.088         265.133               0.551                           0.676                  0.975                              0.999         0.270                     0.698                  0.676             300                            0.229                     0.068             6.517
+27        fintech    hybrid  1.00            0.245         65.070         265.133               0.552                           0.651                  0.978                              0.998         0.239                     0.700                  0.694             301                            0.233                     0.052             9.813
+28        fintech    hybrid  1.25            0.256         67.819         265.133               0.547                           0.625                  0.969                              1.000         0.238                     0.693                  0.649             298                            0.236                     0.076             6.489
+29        fintech    hybrid  1.50            0.260         68.860         265.133               0.547                           0.623                  0.968                              0.999         0.212                     0.691                  0.667             297                            0.240                     0.077             6.463
+30        insurer    hybrid  0.50            0.435        246.299         566.034               0.645                           0.720                  0.987                              1.000         0.389                     0.494                  0.474             532                            0.430                     0.011            12.474
+31        insurer    hybrid  0.75            0.443        250.571         566.034               0.649                           0.718                  0.989                              1.000         0.333                     0.480                  0.452             517                            0.437                     0.012            11.856
+32        insurer    hybrid  1.00            0.447        252.828         566.034               0.650                           0.704                  0.989                              1.000         0.289                     0.475                  0.450             512                            0.443                     0.008            16.744
+33        insurer    hybrid  1.25            0.451        255.462         566.034               0.652                           0.733                  0.990                              1.000         0.248                     0.469                  0.442             505                            0.448                     0.008             9.058
+34        insurer    hybrid  1.50            0.457        258.419         566.034               0.647                           0.714                  0.982                              1.000         0.219                     0.467                  0.447             503                            0.451                     0.011            11.819
+35  public_agency    hybrid  0.50            0.361        120.331         333.292               0.742                           0.814                  0.980                              1.000         0.317                     0.533                  0.561             363                            0.352                     0.024             8.285
+36  public_agency    hybrid  0.75            0.363        121.149         333.292               0.748                           0.807                  0.985                              1.000         0.263                     0.524                  0.550             357                            0.357                     0.017             8.147
+37  public_agency    hybrid  1.00            0.366        121.977         333.292               0.748                           0.826                  0.986                              1.000         0.219                     0.523                  0.550             356                            0.361                     0.013            12.431
+38  public_agency    hybrid  1.25            0.371        123.579         333.292               0.750                           0.833                  0.985                              1.000         0.189                     0.514                  0.544             350                            0.365                     0.016             8.095
+39  public_agency    hybrid  1.50            0.373        124.356         333.292               0.749                           0.833                  0.983                              1.000         0.179                     0.510                  0.532             347                            0.368                     0.015             6.862
+40           bank  staffing  0.75            0.339        330.046         974.107               0.551                           0.635                  0.995                              1.000         0.171                     0.580                  0.571            1019                            0.335                     0.012            15.048
+41           bank  staffing  1.00            0.256        249.830         974.107               0.751                           0.827                  0.997                              1.000         0.181                     0.682                  0.663            1198                            0.253                     0.012            21.893
+42           bank  staffing  1.25            0.197        192.162         974.107               0.949                           1.000                  0.994                              1.000         0.189                     0.760                  0.744            1334                            0.193                     0.021            19.316
+43           bank  staffing  1.50            0.183        178.398         974.107               0.996                           1.000                  0.867                              0.998         0.186                     0.777                  0.762            1365                            0.180                     0.020            21.906
+44           bank  staffing  2.00            0.181        176.694         974.107               0.996                           1.000                  0.651                              0.811         0.189                     0.779                  0.759            1368                            0.180                     0.010            20.167
+45        fintech  staffing  0.75            0.340         90.130         265.133               0.403                           0.507                  0.974                              0.999         0.229                     0.579                  0.604             249                            0.324                     0.046             6.406
+46        fintech  staffing  1.00            0.245         65.070         265.133               0.552                           0.651                  0.978                              0.998         0.239                     0.700                  0.694             301                            0.233                     0.052             9.813
+47        fintech  staffing  1.25            0.185         49.082         265.133               0.707                           0.820                  0.978                              1.000         0.243                     0.786                  0.748             338                            0.176                     0.047             6.758
+48        fintech  staffing  1.50            0.152         40.190         265.133               0.859                           0.975                  0.971                              0.999         0.247                     0.837                  0.802             360                            0.142                     0.062             6.683
+49        fintech  staffing  2.00            0.133         35.324         265.133               0.954                           1.000                  0.802                              0.999         0.263                     0.874                  0.829             376                            0.124                     0.067             6.890
+50        insurer  staffing  0.75            0.529        299.701         566.034               0.479                           0.543                  0.985                              1.000         0.280                     0.398                  0.384             429                            0.524                     0.011            11.563
+51        insurer  staffing  1.00            0.447        252.828         566.034               0.650                           0.704                  0.989                              1.000         0.289                     0.475                  0.450             512                            0.443                     0.008            16.744
+52        insurer  staffing  1.25            0.379        214.646         566.034               0.823                           0.889                  0.992                              1.000         0.305                     0.548                  0.534             590                            0.375                     0.010             5.976
+53        insurer  staffing  1.50            0.324        183.202         566.034               0.976                           1.000                  0.972                              1.000         0.293                     0.602                  0.593             648                            0.320                     0.012             8.872
+54        insurer  staffing  2.00            0.319        180.300         566.034               0.985                           0.998                  0.737                              0.877         0.298                     0.617                  0.608             664                            0.313                     0.017             8.192
+55  public_agency  staffing  0.75            0.441        147.017         333.292               0.548                           0.607                  0.977                              0.999         0.196                     0.435                  0.462             296                            0.435                     0.014             7.962
+56  public_agency  staffing  1.00            0.366        121.977         333.292               0.748                           0.826                  0.986                              1.000         0.219                     0.523                  0.550             356                            0.361                     0.013            12.431
+57  public_agency  staffing  1.25            0.309        103.011         333.292               0.942                           0.997                  0.982                              1.000         0.236                     0.590                  0.614             402                            0.303                     0.019             8.361
+58  public_agency  staffing  1.50            0.298         99.299         333.292               0.977                           0.999                  0.849                              0.995         0.224                     0.617                  0.637             420                            0.289                     0.030             8.554
+59  public_agency  staffing  2.00            0.296         98.708         333.292               0.978                           1.000                  0.638                              0.819         0.227                     0.621                  0.637             423                            0.289                     0.024             8.327
+
+=== E4 scalability
+             instance      archetype  n_assets                    solver_mode  n_seeds  runtime_s_mean  runtime_s_sd  lp_runtime_s_mean  rmip_runtime_s_mean  lns_runtime_s_mean  gap_vs_lp_bound_mean  gap_vs_lp_bound_max  rmip_gap_mean  n_x_vars  n_constraints  n_candidates  rhey_normalized_mean                                                                                                                                                                                                              note    seed
+0         fintech_500        fintech       500                   matheuristic        5         9.83662      0.085108            1.11548              8.01161            0.306136              0.047816             0.056784       0.019997   23027.6        13296.2        1246.2              0.260690                                                                                                                        LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound)     NaN
+1   public_agency_800  public_agency       800                   matheuristic        5        11.33320      3.056170            1.42280              8.72866            0.643720              0.013760             0.016719       0.012235   28865.6        21032.8        1927.4              0.401720                                                                                                                        LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound)     NaN
+2        insurer_1200        insurer      1200                   matheuristic        5        12.97720      5.110200            2.52417              8.39136            1.212360              0.009530             0.012481       0.010572   41484.6        33097.6        2978.4              0.427517                                                                                                                        LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound)     NaN
+3           bank_2000           bank      2000                   matheuristic        5        20.64520      2.710400            8.96560              3.55030            6.226760              0.014942             0.019605       0.008253   87421.2        54094.6        5014.2              0.250633                                                                                                                        LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound)     NaN
+4         fintech_500        fintech       500                     exact_milp        1        30.64810           NaN                NaN                  NaN                 NaN              0.065785             0.065785       0.021812   22713.0        12613.0           NaN              0.249007                                                                                                                                                         full-option HiGHS MILP, time limit 30s, status time_limit  1000.0
+5         fintech_500        fintech       500                     exact_milp        1        30.58590           NaN                NaN                  NaN                 NaN              0.050468             0.050468       0.020572   22880.0        13444.0           NaN              0.289584                                                                                                                                                         full-option HiGHS MILP, time limit 30s, status time_limit  1001.0
+6   public_agency_800  public_agency       800                     exact_milp        1        30.67420           NaN                NaN                  NaN                 NaN              0.025773             0.025773       0.015187   28789.0        20219.0           NaN              0.370771                                                                                                                                                         full-option HiGHS MILP, time limit 30s, status time_limit  1000.0
+7   public_agency_800  public_agency       800                     exact_milp        1        30.64930           NaN                NaN                  NaN                 NaN              0.029392             0.029392       0.020338   28754.0        20397.0           NaN              0.408969                                                                                                                                                         full-option HiGHS MILP, time limit 30s, status time_limit  1001.0
+8        insurer_1200        insurer      1200                     exact_milp        1        31.10510           NaN                NaN                  NaN                 NaN              0.103124             0.103124       0.100655   41862.0        34232.0           NaN              0.493942                                                                                                                                                         full-option HiGHS MILP, time limit 30s, status time_limit  1000.0
+9        insurer_1200        insurer      1200                     exact_milp        1        31.42360           NaN                NaN                  NaN                 NaN              0.021557             0.021557       0.016743   40624.0        32383.0           NaN              0.437154                                                                                                                                                         full-option HiGHS MILP, time limit 30s, status time_limit  1001.0
+10      combined_4500       combined      4500  block_decomposed_matheuristic        5        54.79230      8.999880                NaN                  NaN                 NaN              0.016152             0.018362            NaN  182723.0       122289.0           NaN              0.323059  joint model build measured (182,723 x-vars, 122,289 rows, 8.05M nnz); joint LP exceeds the 2 GB/process memory limit -> exact block decomposition by archetype (no cross-block constraints; capacities are sums)     NaN
+
+=== E5 weights
+                                    kendall_tau_b        top100_jaccard       
+                                             mean    min           mean    min
+archetype     perturbation                                                    
+bank          asset_lognormal_error         0.900  0.893          0.729  0.653
+              w_conf_x0.5                   0.928  0.921          0.705  0.626
+              w_conf_x1.5                   0.957  0.953          0.829  0.754
+              w_sig_x0.5                    0.928  0.922          0.736  0.667
+              w_sig_x1.5                    0.957  0.953          0.820  0.754
+fintech       asset_lognormal_error         0.891  0.881          0.804  0.754
+              w_conf_x0.5                   0.921  0.912          0.773  0.695
+              w_conf_x1.5                   0.953  0.947          0.884  0.852
+              w_sig_x0.5                    0.922  0.910          0.817  0.770
+              w_sig_x1.5                    0.953  0.947          0.863  0.802
+insurer       asset_lognormal_error         0.896  0.890          0.766  0.709
+              w_conf_x0.5                   0.926  0.920          0.729  0.667
+              w_conf_x1.5                   0.957  0.953          0.840  0.786
+              w_sig_x0.5                    0.927  0.921          0.757  0.709
+              w_sig_x1.5                    0.956  0.953          0.840  0.770
+public_agency asset_lognormal_error         0.903  0.891          0.826  0.739
+              w_conf_x0.5                   0.930  0.920          0.777  0.681
+              w_conf_x1.5                   0.959  0.954          0.882  0.818
+              w_sig_x0.5                    0.931  0.923          0.806  0.739
+              w_sig_x1.5                    0.959  0.954          0.865  0.802
+
+=== E5 plan regret
+       archetype  rhey_reoptimised_under_weight_error  rhey_base_plan_under_weight_error  value_of_reoptimisation  relative
+0           bank                               0.2571                             0.2599                   0.0028    0.0108
+1        insurer                               0.4409                             0.4481                   0.0072    0.0160
+2  public_agency                               0.3646                             0.3657                   0.0011    0.0031
+3        fintech                               0.2368                             0.2389                   0.0021    0.0088
+
+=== E6 summary
+          profile      archetype  rhey_normalized  deadline_compliance_rate  tier1_compliance_rate  hybrid_share
+0         eu_2025           bank           0.3260                    0.5953                 0.5381        0.2910
+1         eu_2025        fintech           0.3379                    0.6047                 0.5361        0.3398
+2         eu_2025        insurer           0.4729                    0.4461                 0.4240        0.3498
+3         eu_2025  public_agency           0.4141                    0.4971                 0.5090        0.2763
+4   kr_2026_draft           bank           0.2625                    0.6651                 0.6482        0.2008
+5   kr_2026_draft        fintech           0.2653                    0.6822                 0.6686        0.2372
+6   kr_2026_draft        insurer           0.4389                    0.4752                 0.4735        0.2860
+7   kr_2026_draft  public_agency           0.3848                    0.5220                 0.5509        0.2265
+8     no_deadline           bank           0.2545                    0.6523                 0.7233        0.1882
+9     no_deadline        fintech           0.2646                    0.6661                 0.7170        0.2516
+10    no_deadline        insurer           0.4050                    0.5043                 0.6004        0.2324
+11    no_deadline  public_agency           0.3617                    0.5323                 0.6588        0.2055
+12   uk_ncsc_2025           bank           0.2885                    0.6295                 0.6043        0.2326
+13   uk_ncsc_2025        fintech           0.2972                    0.6474                 0.6108        0.2804
+14   uk_ncsc_2025        insurer           0.4402                    0.4747                 0.4735        0.2803
+15   uk_ncsc_2025  public_agency           0.3867                    0.5198                 0.5481        0.2260
+16   us_nist_8547           bank           0.2949                    0.6278                 0.5919        0.2442
+17   us_nist_8547        fintech           0.3018                    0.6370                 0.5889        0.2905
+18   us_nist_8547        insurer           0.4453                    0.4733                 0.4547        0.2979
+19   us_nist_8547  public_agency           0.3905                    0.5206                 0.5363        0.2356
+
+=== E6 plan shift
+        archetype        profile  seed  rhey_normalized  deadline_compliance_rate  tier1_compliance_rate  n_transitioned  share_milestone_changed  mean_abs_milestone_shift  share_newly_unscheduled  share_newly_scheduled  extra_rhey_vs_kr
+0            bank  kr_2026_draft  1000            0.257                     0.681                  0.667            1196                    0.000                     0.000                    0.000                  0.000             0.000
+1         insurer  kr_2026_draft  1000            0.449                     0.474                  0.447             511                    0.000                     0.000                    0.000                  0.000             0.000
+2   public_agency  kr_2026_draft  1000            0.368                     0.523                  0.544             356                    0.000                     0.000                    0.000                  0.000             0.000
+3         fintech  kr_2026_draft  1000            0.245                     0.698                  0.667             300                    0.000                     0.000                    0.000                  0.000             0.000
+4            bank        eu_2025  1000            0.316                     0.614                  0.567            1079                    0.583                     5.711                    0.126                  0.059             0.059
+5            bank   us_nist_8547  1000            0.287                     0.645                  0.602            1133                    0.519                     4.699                    0.085                  0.049             0.031
+6            bank   uk_ncsc_2025  1000            0.282                     0.647                  0.615            1137                    0.507                     4.836                    0.081                  0.048             0.025
+7            bank    no_deadline  1000            0.247                     0.679                  0.738            1192                    0.452                     4.805                    0.041                  0.039            -0.009
+8         insurer        eu_2025  1000            0.485                     0.445                  0.402             479                    0.401                     3.654                    0.047                  0.018             0.036
+9         insurer   us_nist_8547  1000            0.453                     0.475                  0.439             512                    0.245                     3.617                    0.015                  0.016             0.004
+10        insurer   uk_ncsc_2025  1000            0.449                     0.474                  0.447             511                    0.000                     0.000                    0.000                  0.000             0.000
+11        insurer    no_deadline  1000            0.409                     0.501                  0.601             540                    0.394                     5.309                    0.078                  0.105            -0.040
+12  public_agency        eu_2025  1000            0.393                     0.499                  0.497             340                    0.395                     3.081                    0.051                  0.028             0.025
+13  public_agency   us_nist_8547  1000            0.374                     0.523                  0.520             356                    0.260                     3.168                    0.023                  0.023             0.005
+14  public_agency   uk_ncsc_2025  1000            0.368                     0.523                  0.544             356                    0.000                     0.000                    0.000                  0.000             0.000
+15  public_agency    no_deadline  1000            0.347                     0.535                  0.649             364                    0.423                     5.500                    0.073                  0.085            -0.021
+16        fintech        eu_2025  1000            0.322                     0.628                  0.586             270                    0.626                     5.792                    0.144                  0.074             0.077
+17        fintech   us_nist_8547  1000            0.282                     0.637                  0.613             274                    0.593                     5.431                    0.119                  0.058             0.037
+18        fintech   uk_ncsc_2025  1000            0.283                     0.653                  0.622             281                    0.612                     5.743                    0.114                  0.070             0.038
+19        fintech    no_deadline  1000            0.243                     0.693                  0.721             298                    0.342                     3.195                    0.033                  0.028            -0.002
+
+=== E7 summary
+   gate_fraction  workload_mult   n  rhey_mean  crs_mean  gate_pass_mean  verified_completion_mean  evidence_debt_mean  audit_cost_pct_mean
+0            0.0            1.0  12     0.2963    0.4789          0.0000                    0.0000             635.750             -12.9080
+1            0.5            0.5  12     0.3079    0.6728          0.3092                    0.4897             315.417              -9.2910
+2            0.5            1.0  12     0.3202    0.6645          0.2964                    0.4800             313.833              -5.4538
+3            0.5            2.0  12     0.3439    0.6518          0.2772                    0.4711             304.833               2.0758
+4            1.0            0.5  12     0.3167    0.7659          0.6150                    1.0000               0.000              -6.4273
+5            1.0            1.0  12     0.3368    0.7534          0.5878                    1.0000               0.000               0.0000
+6            1.0            2.0  12     0.3798    0.7239          0.5270                    1.0000               0.000              13.8661
+
+=== E8 propositions
+  run_label data_label                   check    n                            metric     value  baseline_value                                                                          note
+0    phase2  synthetic  P1_knapsack_arithmetic    5                     optimum_value  8.500000        7.500000                                  exhaustive optimum 8.5 vs density greedy 7.5
+1    phase2  synthetic       P3_scaling_family   10  static_over_optimal_credit_ratio  0.900000        0.900000  constructed worst-case family: static deadline-first credit n-1 vs optimal n
+2    phase2  synthetic       P3_scaling_family   20  static_over_optimal_credit_ratio  0.950000        0.950000  constructed worst-case family: static deadline-first credit n-1 vs optimal n
+3    phase2  synthetic       P3_scaling_family   40  static_over_optimal_credit_ratio  0.975000        0.975000  constructed worst-case family: static deadline-first credit n-1 vs optimal n
+4    phase2  synthetic       P3_scaling_family   80  static_over_optimal_credit_ratio  0.987500        0.987500  constructed worst-case family: static deadline-first credit n-1 vs optimal n
+5    phase2  synthetic       P3_scaling_family  160  static_over_optimal_credit_ratio  0.993750        0.993750  constructed worst-case family: static deadline-first credit n-1 vs optimal n
+6    phase2  synthetic       P3_scaling_family  320  static_over_optimal_credit_ratio  0.996875        0.996875  constructed worst-case family: static deadline-first credit n-1 vs optimal n
+7    phase2  synthetic    P4_lp_bound_validity    0               checked_in_analysis       NaN             NaN      verified for every Phase 2 matheuristic solve: RHEY_LP <= RHEY_incumbent
+
+=== H3 decomposition
+          archetype  seed asset_id  X_years  vendor_lag_q full_route no_hybrid_route  credit_full  credit_no_hybrid  delta_credit high_shelf_long_lag summary_row  total_delta_credit  delta_credit_high_shelf_long_lag  share_high_shelf_long_lag  n_hybrid_full  n_hybrid_high_shelf_long_lag
+1756           bank  1000      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True             111.278                             5.108                      0.046          218.0                          25.0
+3515           bank  1001      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True             162.216                             8.055                      0.050          249.0                          18.0
+4593        insurer  1000      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True              53.846                             3.758                      0.070          146.0                          29.0
+5651        insurer  1001      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True              72.868                            10.729                      0.147          138.0                          26.0
+6333  public_agency  1000      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True              34.135                            10.650                      0.312           81.0                          16.0
+7015  public_agency  1001      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True              29.568                             4.356                      0.147           83.0                           9.0
+7446        fintech  1000      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True              64.517                             7.275                      0.113           75.0                           5.0
+7882        fintech  1001      NaN      NaN           NaN        NaN             NaN          NaN               NaN           NaN                 NaN        True              52.216                             3.554                      0.068           67.0                           2.0
+
+=== E8 LP bound check
+{
+ "n_solves": 392,
+ "n_valid": 392,
+ "n_invalid": 0,
+ "gap_vs_bound_mean": 0.02484995668938289,
+ "gap_vs_bound_median": 0.016381852823055265,
+ "gap_vs_bound_max": 0.12690273510969136
+}

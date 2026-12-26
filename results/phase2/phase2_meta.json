@@ -1,0 +1,71 @@
+{
+  "phase": "Phase 2 — E1–E8 main experiments, Monte Carlo, figures, manuscript draft",
+  "generated_at_utc": "2026-12-26T07:59:12Z",
+  "data_label": "synthetic",
+  "run_label": "phase2",
+  "author": {
+    "name": "Jongjae Lee",
+    "affiliation": "Independent Researcher",
+    "email": "privat@naver.com",
+    "orcid": "0009-0001-2693-1482"
+  },
+  "python": "3.12.16",
+  "platform": "Linux-6.12.123-guest-1.2-x86_64-with-glibc2.41",
+  "versions": {
+    "pqc_planner": "0.1.0",
+    "generator_version": "0.1.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.16.0"
+  },
+  "seeds": {
+    "main": "1000-1019",
+    "holdout": "2000-2004",
+    "e2": [
+      1000,
+      1001,
+      1002,
+      1003
+    ],
+    "e6": [
+      1000,
+      1001
+    ],
+    "e7": [
+      1000,
+      1001,
+      1002
+    ],
+    "e3_mc_draws_per_arch": 1000
+  },
+  "solver_protocol": {
+    "model": "time-indexed MILP (model_milp.build_milp_problem, evidence_vars=False for full scale)",
+    "exact_milp": "full-option HiGHS MILP (scipy.optimize.milp) — tractable here up to ~800 assets; 1,200 at 30 s gap ~2-10%; 2,000 → MemoryError",
+    "matheuristic": "LP relaxation (HiGHS linprog) → per-asset candidate pool (LP support + K reduced-cost options) → restricted MIP (HiGHS) → fix-and-optimize LNS",
+    "solver_mode_column": "matheuristic | exact_milp | baseline_simulator | build_attempt | analytic",
+    "rhey_lower_bound": "LP relaxation bound RHEY_LP (valid full-model lower bound)"
+  },
+  "figures": [
+    "results/phase2/figures/fig1_e1_policy_comparison.png",
+    "results/phase2/figures/fig1_e1_policy_comparison.pdf",
+    "results/phase2/figures/fig2_e2_ablation.png",
+    "results/phase2/figures/fig2_e2_ablation.pdf",
+    "results/phase2/figures/fig3_bottleneck_curves.png",
+    "results/phase2/figures/fig3_bottleneck_curves.pdf",
+    "results/phase2/figures/fig4_montecarlo_rhey.png",
+    "results/phase2/figures/fig4_montecarlo_rhey.pdf",
+    "results/phase2/figures/fig5_scalability.png",
+    "results/phase2/figures/fig5_scalability.pdf",
+    "results/phase2/figures/fig6_regulatory_scenarios.png",
+    "results/phase2/figures/fig6_regulatory_scenarios.pdf",
+    "results/phase2/figures/fig7_evidence_gate.png",
+    "results/phase2/figures/fig7_evidence_gate.pdf",
+    "results/phase2/figures/fig8_weight_sensitivity.png",
+    "results/phase2/figures/fig8_weight_sensitivity.pdf",
+    "results/phase2/figures/fig9_z_stability.png",
+    "results/phase2/figures/fig9_z_stability.pdf"
+  ],
+  "hypotheses_file": "phase2_hypotheses.json",
+  "deviations_note": "see docs/DEVIATIONS.md (Phase 2 entries)",
+  "files_count": 81
+}

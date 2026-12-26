@@ -1,0 +1,298 @@
+{
+  "H1": {
+    "supported": true,
+    "criteria": ">=80% of 80 cells MILP < best baseline AND median relative reduction >= 15%",
+    "observed": {
+      "win_rate": 1.0,
+      "median_rel_reduction": 0.1681513587291824,
+      "mean_rel_reduction": 0.18138528402374324,
+      "by_archetype": {
+        "bank": {
+          "median_rel_reduction": 0.25988029192821405,
+          "mean_rel_reduction": 0.25911401819262214,
+          "win_rate": 1.0
+        },
+        "insurer": {
+          "median_rel_reduction": 0.11537891599257041,
+          "mean_rel_reduction": 0.1092279135200476,
+          "win_rate": 1.0
+        },
+        "public_agency": {
+          "median_rel_reduction": 0.13814197855734162,
+          "mean_rel_reduction": 0.14362107548575923,
+          "win_rate": 1.0
+        },
+        "fintech": {
+          "median_rel_reduction": 0.2143410390708391,
+          "mean_rel_reduction": 0.21357812889654407,
+          "win_rate": 1.0
+        }
+      },
+      "holdout": [
+        {
+          "archetype": "bank",
+          "n_seeds": 5,
+          "milp_mean": 0.2604556,
+          "best_base_mean": 0.3417382,
+          "win_rate_vs_best": 1.0,
+          "mean_rel_reduction_vs_best": 0.23757600718737404,
+          "median_rel_reduction_vs_best": 0.24156803486742076,
+          "greedy_mean": 0.3417382
+        },
+        {
+          "archetype": "insurer",
+          "n_seeds": 5,
+          "milp_mean": 0.426077,
+          "best_base_mean": 0.4852442,
+          "win_rate_vs_best": 1.0,
+          "mean_rel_reduction_vs_best": 0.121380691291324,
+          "median_rel_reduction_vs_best": 0.1212600050176833,
+          "greedy_mean": 0.4852442
+        },
+        {
+          "archetype": "public_agency",
+          "n_seeds": 5,
+          "milp_mean": 0.3967568,
+          "best_base_mean": 0.465123,
+          "win_rate_vs_best": 1.0,
+          "mean_rel_reduction_vs_best": 0.14698632905518036,
+          "median_rel_reduction_vs_best": 0.1443857798124123,
+          "greedy_mean": 0.465123
+        },
+        {
+          "archetype": "fintech",
+          "n_seeds": 5,
+          "milp_mean": 0.24938159999999998,
+          "best_base_mean": 0.32303619999999994,
+          "win_rate_vs_best": 1.0,
+          "mean_rel_reduction_vs_best": 0.22609853809614772,
+          "median_rel_reduction_vs_best": 0.23611710534078104,
+          "greedy_mean": 0.32303619999999994
+        }
+      ]
+    }
+  },
+  "H2": {
+    "supported": false,
+    "criteria": "no_rto: >=20% of transitioned assets violate cap; Full: 0 RTO violations; median RHEY increase <= 5%",
+    "observed": {
+      "no_rto_share_violating_transitioned_mean": 0.1591890135905614,
+      "no_rto_share_violating_transitioned_by_arch": {
+        "bank": 0.1282,
+        "fintech": 0.1955,
+        "insurer": 0.1618,
+        "public_agency": 0.1513
+      },
+      "full_rto_violations_total": 0,
+      "rto_rhey_increase_median": 0.11473125101935396,
+      "rto_rhey_increase_mean": 0.13110179206834016
+    }
+  },
+  "H3": {
+    "supported": false,
+    "criterion_1_reduction_ge_10pct": true,
+    "criterion_2_ge_50pct_from_high_shelf_long_lag": false,
+    "observed": {
+      "no_hybrid_reduction_mean": 0.2996257672000095,
+      "no_hybrid_reduction_median": 0.26880483275654016,
+      "no_hybrid_reduction_by_arch": {
+        "bank": 0.3772,
+        "fintech": 0.4336,
+        "insurer": 0.1918,
+        "public_agency": 0.196
+      },
+      "high_shelf_long_lag_share_mean": 0.11909331209174517
+    }
+  },
+  "H4": {
+    "supported": false,
+    "criteria": "Tier-1 gate completeness = 1.0 AND audit cost <= 10% of no-gate RHEY",
+    "observed": {
+      "gate1_verified_completion_rate": 1.0,
+      "gate1_gate_pass_rate_all_tr": 0.5878,
+      "audit_cost_e2_same_settings": 0.13151380246656594,
+      "audit_cost_e7_gate1_vs_gate0": 0.12024940617577191,
+      "gate1_crs": 0.7534,
+      "gate0_crs": 0.4789
+    }
+  },
+  "H5": {
+    "supported": true,
+    "criteria": "Kendall tau >= 0.8 of top-priority order across Z in [2032,2045]; thresholds B*, h* reported",
+    "observed": {
+      "kendall_tau_mean": 0.9133814278623592,
+      "kendall_tau_min": 0.8798047853502634,
+      "thresholds": {
+        "budget_binding_max_multiplier_B_star": {
+          "bank": 0.75,
+          "insurer": 0.5,
+          "public_agency": 0.75,
+          "fintech": 0.5
+        },
+        "max_quarter_budget_utilization_at_1.0": {
+          "bank": 0.826572,
+          "insurer": 0.703975,
+          "public_agency": 0.825603,
+          "fintech": 0.651139
+        },
+        "staffing_no_longer_binding_min_multiplier_K_star": {
+          "bank": 2.0,
+          "insurer": 2.0,
+          "public_agency": 2.0,
+          "fintech": null
+        },
+        "budget_becomes_binding_min_staffing_multiplier": {
+          "bank": 1.25,
+          "insurer": 1.5,
+          "public_agency": 1.25,
+          "fintech": 2.0
+        },
+        "hybrid_share_at_mult_0.5": {
+          "bank": 0.246269,
+          "insurer": 0.389098,
+          "public_agency": 0.316804,
+          "fintech": 0.289474
+        },
+        "hybrid_share_at_mult_1.5": {
+          "bank": 0.149958,
+          "insurer": 0.218688,
+          "public_agency": 0.178674,
+          "fintech": 0.212121
+        },
+        "hybrid_share_half_of_0.5_multiplier_h_star": {
+          "bank": null,
+          "insurer": null,
+          "public_agency": null,
+          "fintech": null
+        }
+      },
+      "top10_jaccard_min": 0.8133333333333334
+    }
+  },
+  "H6": {
+    "supported": false,
+    "criteria": "2,000-asset instance solved by HiGHS to gap <= 1% within 60 s",
+    "observed": {
+      "exact_2000_attempt": "MemoryError (2 GB per-process data limit; 89,359 x-vars, 55,549 rows after dropping evidence vars)",
+      "exact_500_gap30s_rmip_mean": 0.02119225,
+      "exact_800_gap30s_rmip_mean": 0.0177626,
+      "exact_1200_gap30s_rmip_mean": 0.0586989,
+      "matheuristic_2000_runtime_mean": 20.6452,
+      "matheuristic_2000_gap_vs_lp_mean": 0.014942140000000001,
+      "matheuristic_2000_gap_vs_lp_max": 0.0196045,
+      "combined_4500": {
+        "instance": "combined_4500",
+        "archetype": "combined",
+        "n_assets": 4500,
+        "solver_mode": "block_decomposed_matheuristic",
+        "n_seeds": 5,
+        "runtime_s_mean": 54.792252,
+        "runtime_s_sd": 8.999877810413317,
+        "gap_vs_lp_bound_mean": 0.016152110808914412,
+        "gap_vs_lp_bound_max": 0.018362036566857993,
+        "rhey_normalized_mean": 0.3230590488570881,
+        "n_x_vars": 182723,
+        "n_constraints": 122289,
+        "note": "joint model build measured (182,723 x-vars, 122,289 rows, 8.05M nnz); joint LP exceeds the 2 GB/process memory limit -> exact block decomposition by archetype (no cross-block constraints; capacities are sums)"
+      }
+    },
+    "note": "exact full-option MILP exceeds the 2 GB/process memory limit at 2,000 assets; the LP-guided matheuristic reaches a RHEY gap to the LP bound of ~1.4% in ~22 s (20 seeds)"
+  },
+  "e8": {
+    "n_solves": 392,
+    "n_valid": 392,
+    "n_invalid": 0,
+    "gap_vs_bound_mean": 0.02484995668938289,
+    "gap_vs_bound_median": 0.016381852823055265,
+    "gap_vs_bound_max": 0.12690273510969136
+  },
+  "milp_full_e1": {
+    "n_cells": 80,
+    "win_rate_vs_best_baseline": 1.0,
+    "median_rel_reduction_vs_best": 0.1681513587291824,
+    "mean_rel_reduction_vs_best": 0.18138528402374324,
+    "by_archetype": {
+      "bank": {
+        "median_rel_reduction": 0.25988029192821405,
+        "mean_rel_reduction": 0.25911401819262214,
+        "win_rate": 1.0
+      },
+      "insurer": {
+        "median_rel_reduction": 0.11537891599257041,
+        "mean_rel_reduction": 0.1092279135200476,
+        "win_rate": 1.0
+      },
+      "public_agency": {
+        "median_rel_reduction": 0.13814197855734162,
+        "mean_rel_reduction": 0.14362107548575923,
+        "win_rate": 1.0
+      },
+      "fintech": {
+        "median_rel_reduction": 0.2143410390708391,
+        "mean_rel_reduction": 0.21357812889654407,
+        "win_rate": 1.0
+      }
+    },
+    "holdout": [
+      {
+        "archetype": "bank",
+        "n_seeds": 5,
+        "milp_mean": 0.2604556,
+        "best_base_mean": 0.3417382,
+        "win_rate_vs_best": 1.0,
+        "mean_rel_reduction_vs_best": 0.23757600718737404,
+        "median_rel_reduction_vs_best": 0.24156803486742076,
+        "greedy_mean": 0.3417382
+      },
+      {
+        "archetype": "insurer",
+        "n_seeds": 5,
+        "milp_mean": 0.426077,
+        "best_base_mean": 0.4852442,
+        "win_rate_vs_best": 1.0,
+        "mean_rel_reduction_vs_best": 0.121380691291324,
+        "median_rel_reduction_vs_best": 0.1212600050176833,
+        "greedy_mean": 0.4852442
+      },
+      {
+        "archetype": "public_agency",
+        "n_seeds": 5,
+        "milp_mean": 0.3967568,
+        "best_base_mean": 0.465123,
+        "win_rate_vs_best": 1.0,
+        "mean_rel_reduction_vs_best": 0.14698632905518036,
+        "median_rel_reduction_vs_best": 0.1443857798124123,
+        "greedy_mean": 0.465123
+      },
+      {
+        "archetype": "fintech",
+        "n_seeds": 5,
+        "milp_mean": 0.24938159999999998,
+        "best_base_mean": 0.32303619999999994,
+        "win_rate_vs_best": 1.0,
+        "mean_rel_reduction_vs_best": 0.22609853809614772,
+        "median_rel_reduction_vs_best": 0.23611710534078104,
+        "greedy_mean": 0.32303619999999994
+      }
+    ],
+    "milp_gap_vs_lp_mean_by_arch": {
+      "bank": 0.014,
+      "fintech": 0.048,
+      "insurer": 0.0096,
+      "public_agency": 0.0163
+    },
+    "milp_runtime_mean_by_arch": {
+      "bank": 22.1,
+      "fintech": 9.8,
+      "insurer": 12.1,
+      "public_agency": 12.2
+    },
+    "violations_total": {
+      "budget_violations": 0,
+      "workforce_violations": 0,
+      "change_window_violations": 0,
+      "rto_violations": 0,
+      "precedence_violations": 0
+    }
+  }
+}

@@ -1,0 +1,12 @@
+instance,archetype,n_assets,solver_mode,n_seeds,runtime_s_mean,runtime_s_sd,lp_runtime_s_mean,rmip_runtime_s_mean,lns_runtime_s_mean,gap_vs_lp_bound_mean,gap_vs_lp_bound_max,rmip_gap_mean,n_x_vars,n_constraints,n_candidates,rhey_normalized_mean,note,seed
+fintech_500,fintech,500,matheuristic,5,9.83662,0.0851083,1.11548,8.01161,0.306136,0.0478159,0.0567842,0.0199974,23027.6,13296.2,1246.2,0.26069,LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound),
+public_agency_800,public_agency,800,matheuristic,5,11.3332,3.05617,1.4228,8.72866,0.64372,0.0137597,0.0167185,0.012235,28865.6,21032.8,1927.4,0.40172,LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound),
+insurer_1200,insurer,1200,matheuristic,5,12.9772,5.1102,2.52417,8.39136,1.21236,0.0095303,0.0124815,0.0105721,41484.6,33097.6,2978.4,0.427517,LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound),
+bank_2000,bank,2000,matheuristic,5,20.6452,2.7104,8.9656,3.5503,6.22676,0.0149421,0.0196045,0.00825269,87421.2,54094.6,5014.2,0.250633,LP-guided restricted-option MIP + LNS; gap vs LP relaxation bound (valid full-model bound),
+fintech_500,fintech,500,exact_milp,1,30.6481,,,,,0.0657852,0.0657852,0.0218124,22713,12613,,0.249007,"full-option HiGHS MILP, time limit 30s, status time_limit",1000
+fintech_500,fintech,500,exact_milp,1,30.5859,,,,,0.0504681,0.0504681,0.0205721,22880,13444,,0.289584,"full-option HiGHS MILP, time limit 30s, status time_limit",1001
+public_agency_800,public_agency,800,exact_milp,1,30.6742,,,,,0.0257732,0.0257732,0.0151868,28789,20219,,0.370771,"full-option HiGHS MILP, time limit 30s, status time_limit",1000
+public_agency_800,public_agency,800,exact_milp,1,30.6493,,,,,0.0293925,0.0293925,0.0203384,28754,20397,,0.408969,"full-option HiGHS MILP, time limit 30s, status time_limit",1001
+insurer_1200,insurer,1200,exact_milp,1,31.1051,,,,,0.103124,0.103124,0.100655,41862,34232,,0.493942,"full-option HiGHS MILP, time limit 30s, status time_limit",1000
+insurer_1200,insurer,1200,exact_milp,1,31.4236,,,,,0.0215568,0.0215568,0.0167428,40624,32383,,0.437154,"full-option HiGHS MILP, time limit 30s, status time_limit",1001
+combined_4500,combined,4500,block_decomposed_matheuristic,5,54.7923,8.99988,,,,0.0161521,0.018362,,182723,122289,,0.323059,"joint model build measured (182,723 x-vars, 122,289 rows, 8.05M nnz); joint LP exceeds the 2 GB/process memory limit -> exact block decomposition by archetype (no cross-block constraints; capacities are sums)",

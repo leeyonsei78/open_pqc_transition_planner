@@ -1,4 +1,4 @@
-# Limitations and threats to validity (Phase 0 + Phase 1)
+# Limitations and threats to validity (Phase 0 + Phase 1 + Phase 2)
 
 1. **Synthetic data only.** Every record is generated (`synthetic: true`). Distributions, cost
    medians, RTO tables, deadline profiles and evidence maturity are modelling assumptions drawn
@@ -51,3 +51,48 @@
     2–8 % of the objective value (MIP-gap convention) on the 150-asset instances; the RHEY-relative
     gap to the lower bound is 4–13 %. Phase 2 E2 must use longer limits or report incumbent
     comparisons alongside dual bounds.
+
+## Phase 2 update (2026-12-26)
+
+Phase 2 runs the full archetype scale (500 / 800 / 1,200 / 2,000 assets; 20 main + 5 holdout
+seeds; 1,000 Monte Carlo draws; 4,500-asset scalability) and confirms or updates the points
+above:
+
+13. **Full-scale solves are matheuristic, not exact MILP.** At bank scale (2,000 assets,
+    89,359 binary option variables, 55,549 rows) the full-option exact HiGHS MILP exceeds the
+    2 GB per-process memory limit of the experiment container; exact HiGHS is reported only for
+    500–1,200 assets (30 s limit: 1.5–2.2 % MIP gap at 500–800, up to 10.1 % at 1,200 — H6 not
+    met as stated). Full-scale runs use the LP-guided restricted-option matheuristic + LNS
+    (`solver_mode = matheuristic`); every plan satisfies the frozen checkers (0 violations), the
+    LP bound is valid (392/392 checks), and the RHEY gap to the LP bound is 0.95–4.8 % mean by
+    archetype (2,000 assets: 1.49 % mean, 1.96 % max; 20.6 s mean runtime). The restricted-MIP gap
+    recorded in the CSVs is **not** a bound on the full model.
+14. **Workforce is the binding resource at the base capacities.** 20-seed E1: max-quarter
+    workforce utilisation is 0.98–1.00 while budget utilisation is 0.56–0.75 (max-quarter
+    0.65–0.83). Budget becomes binding only at ≤ 0.5–0.75×B; raising staffing by 1.25–2.0× moves
+    the bottleneck to the budget and lowers RHEY by 15–46 % (`phase2_e3_threshold_summary.csv`).
+    The tight capacity regime is kept as the "selection" regime (as in Phase 1).
+15. **RTO caps, precedence and the evidence gate have measurable exposure shadow prices.**
+    E2 ablations (4 seeds): removing precedence lowers RHEY by 30–35 % (172–716 violations per
+    instance), removing RTO caps by 8–21 % (54–160 violations), removing evidence work by 9–20 %
+    (evidence debt 327–1,277 assets), removing staffing by 18–48 % (36 violating quarters).
+    Removing the hybrid route (a restriction) raises RHEY by 24–78 %.
+16. **Hypotheses H2, H4 and H6 are rejected on their frozen thresholds; H3 is partially
+    supported.** Details and numbers in `results/phase2/phase2_hypotheses.json` and the
+    manuscript §6.9: the share of RTO-violating assets in `no_rto` is 15.9 % (< 20 %), the audit
+    cost of the evidence gate is 13.2 % (> 10 %), the hybrid-route benefit is broad (only 11.9 %
+    of the reduction comes from X ≥ 10 yr & lag ≥ 4 assets), and exact HiGHS cannot reach a
+    2,000-asset solution in this container. H1 and H5 are supported (H1: 80/80 cells, median
+    16.8 % reduction; H5: Kendall τ mean 0.913, min 0.880 across Z).
+17. **Monte Carlo uncertainty is dominated by the quantum timeline.** One-way η² of RHEY for
+    fixed plans: Z 54–59 %, k 43–46 %, deadline shift ≤ 0.3 %, budget level ≤ 0.3 % (budget and
+    deadline shift affect feasibility/compliance, not the exposure of a fixed plan). The fixed
+    seed-1000 plans are near the re-optimised oracle (mean regret −0.024 to −0.001 across 10
+    oracle draws per archetype; the oracle uses fast settings).
+18. **Scope reductions from the preregistered Phase 2 grid (see `docs/DEVIATIONS.md`):** E2 at
+    4 seeds with six arms (the static 1-period knapsack and budget carry-over arms are pending);
+    E3 Monte Carlo on fixed seed-1000 plans with a 10-draw oracle subset; E6 at 2 seeds; E7 at
+    3 seeds; E4 exact at 2 seeds, 30 s; the 4,500-asset combined instance solved by exact block
+    decomposition; CBC comparison unavailable. The 2026-12-23 FSC outcome, Quantum Technology
+    Industry Act Article 18-2 text, NIS/KISA draft guides and the EV→regime mapping remain
+    unverified against primary sources (`docs/PREREGISTRATION.md` §10).

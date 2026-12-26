@@ -1,7 +1,8 @@
-# Model card — synthetic PQC transition benchmark & baseline simulator (Phase 0, v0.1.0)
+# Model card — synthetic PQC transition benchmark & baseline simulator (Phase 0–2, v0.1.0)
 
-**One-page model card.** This card covers the Phase 0 artifacts: the synthetic CBOM generator,
-the evidence/metric definitions and the baseline simulator. The MILP model card follows in Phase 1.
+**One-page model card.** This card covers the synthetic CBOM generator, the evidence/metric
+definitions, the baseline simulator and the Phase 1–2 optimization model (MILP + LP-guided
+restricted-option matheuristic). See `docs/DEVIATIONS.md` for the Phase 2 solver protocol.
 
 ## Overview
 
@@ -64,5 +65,19 @@ the evidence/metric definitions and the baseline simulator. The MILP model card 
 
 See `docs/limitations.md`. Main points: synthetic only; tight capacity makes workforce the binding
 resource under the blueprint's figures; provisional regulatory parameters (FSC 2026-12-23 outcome,
-Article 18-2 text, draft guides) and provisional EV regime mapping; no MILP/optimization results
-yet in Phase 0; smoke results are not evidence for H1–H6.
+Article 18-2 text, draft guides) and provisional EV regime mapping.
+
+## Phase 2 additions (2026-12-26)
+
+- **Solver:** full-scale runs use the LP-guided restricted-option matheuristic + LNS
+  (`phase2_solver.py`; `solver_mode = matheuristic`), with the LP relaxation bound as the valid
+  lower bound; exact full-option HiGHS is reported for 500–1,200 assets (E4) and raises
+  MemoryError at 2,000 assets in the 2 GB/process container.
+- **Evidence gate:** a completion claim requires a verified evidence bundle (`evidence_complete`);
+  otherwise the asset is evidence debt (initial AEC) and `verified completion rate < 1`.
+- **Results:** `results/phase2/` (E1–E8 CSVs, 1,000-draw Monte Carlo, thresholds, `phase2_hypotheses.json`,
+  `manifest_sha256.json`, 9 figures); manuscript draft `paper/draft_en.md`.
+- **Hypotheses:** H1 supported, H5 supported; H2, H4, H6 rejected on their frozen thresholds; H3
+  partially supported — see `results/phase2/phase2_hypotheses.json`.
+- **Not for operational use:** all parameters are assumptions; nothing here is measured from a
+  real institution.

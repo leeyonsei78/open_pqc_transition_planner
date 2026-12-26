@@ -1,0 +1,863 @@
+# Budget-, Downtime-, and Evidence-Constrained Planning of Post-Quantum Cryptography Migration: A Time-Indexed Portfolio Optimization Model for Financial and Public Institutions
+
+**Author:** Jongjae Lee
+**Affiliation:** Independent Researcher
+**E-mail:** privat@naver.com
+**ORCID:** 0009-0001-2693-1482
+
+**Draft status:** Phase 2 draft, 2026-12-26. All results are from synthetic data
+(`synthetic: true`); no real-institution or personal data were used. Items marked
+`[VERIFY]` require primary-source confirmation before submission.
+
+---
+
+## Abstract
+
+Financial and public institutions must migrate hundreds to thousands of heterogeneous
+cryptographic assets to post-quantum cryptography (PQC) under budget, workforce, downtime
+and audit-evidence constraints, yet prior work offers regulatory timelines, asset-level
+risk scores, or single-period portfolio selection rather than a joint plan. We formulate an
+evidence-gated, RTO-constrained, time-indexed mixed-integer portfolio model that selects
+the timing and route (direct PQC vs. hybrid-first two-phase) of every transition-required
+asset under quarterly budget, staffing and change-window limits, precedence, tiered
+regulatory deadlines and a machine-readable audit-evidence pack (EV-01–EV-12). We release a
+reproducible four-archetype synthetic CBOM benchmark (500–2,000 assets; 20 main and 5
+holdout seeds) and evaluate the model against five prioritization baselines with paired
+non-parametric tests, six constraint ablations, 1,000-draw Monte Carlo uncertainty
+propagation and scalability tests up to 4,500 assets. Across 80 (archetype × seed) cells
+the model lowers residual HNDL exposure-years by a median 16.8% relative to the strongest
+baseline (100% of cells; holdout 12.1–24.2%) with zero constraint violations. Ablations
+quantify the shadow price of precedence, RTO caps, staffing, hybrid routing and the
+evidence gate; removing evidence work lowers exposure by an average 13.2% but leaves
+hundreds of assets with unverified completion claims.
+
+**Keywords:** post-quantum cryptography; PQC migration; cryptographic bill of materials
+(CBOM); portfolio optimization; mixed-integer programming; audit evidence; critical
+infrastructure; financial institutions
+
+**Highlights**
+- A time-indexed MILP jointly chooses *when* and *through which route* every PQC asset transitions.
+- Per-asset RTO caps, precedence, quarterly budget/staffing, tier deadlines and an evidence gate are modelled together.
+- A four-archetype synthetic CBOM benchmark (500–2,000 assets) and generator are released.
+- The model reduces residual HNDL exposure-years by 16.8% (median) vs. the best heuristic, with zero violations.
+- Ablations, 1,000-draw Monte Carlo and 4,500-asset scalability quantify constraint shadow prices.
+
+---
+
+## 1. Introduction
+
+### 1.1 Regulatory motivation
+
+Governments and standards bodies now publish concrete timelines for retiring quantum-vulnerable
+public-key cryptography. NIST IR 8547 (final, 2026-10-27) deprecates vulnerable algorithms after
+2030 and disallows them after 2035, with 2030-12-31 / 2031-12-31 milestones for high-volume or
+high-impact key exchange and signatures [1]. The EU NIS Cooperation Group roadmap (2025-06-23)
+asks Member States to start by the end of 2026 and targets high-risk systems by 2030 and full
+migration by 2035 [2]. The UK NCSC (2025-03-20) sets discovery and planning by 2028,
+high-priority migration by 2031 and full completion by 2035 [3]. In the Republic of Korea,
+draft guides from the National Intelligence Service / National Security Research Institute
+(2026-11-16) and KISA (2026-12-09) and Article 18-2 of the Quantum Technology Industry Act
+(Act No. 21649, effective 2026-11-20) target 2031 for critical systems [4–6] `[VERIFY: drafts
+and article text are press-level summaries as of 2026-12-26]`. A financial-sector PQC
+transition plan was reported as scheduled for discussion on 2026-12-23, but no official press
+release could be confirmed in searches up to 2026-12-26 morning `[VERIFY]`.
+
+For a bank, insurer, public agency or fintech, these dates translate into a portfolio problem
+with hundreds to thousands of cryptographic assets: TLS endpoints, certificates, HSM keys,
+code signing, database encryption, firmware and legacy mainframe cryptography. The migration
+must fit within a fixed budget and workforce, respect per-asset downtime caps (RTO), follow a
+precedence DAG (libraries and HSMs before platforms, platforms before applications), and
+produce audit evidence that compliance can verify. Deciding only *which* assets are urgent is
+not enough: the planner must decide *when* each asset transitions and *through which route*
+— a one-shot direct PQC replacement or a hybrid-first two-phase path that becomes
+quantum-safe for confidentiality early while signatures finish later.
+
+### 1.2 Gap
+
+Table-level review of the 2026 literature (Section 2) shows four separated literatures:
+(a) regulatory timelines and high-level roadmaps [1–6]; (b) asset-level risk scores such as
+Mosca's inequality [7] or the QARS score [8]; (c) one-shot budget-constrained portfolio
+selection, e.g. QuantumShield-Finance (96 assets) [9] and a 1,609-asset ML + MILP/QUBO
+selection [10]; and (d) precedence-only scheduling [11]. None of them jointly decides, for an
+*institution-wide* estate, the timing and route of every asset while respecting per-asset RTO
+caps, quarterly budget and workforce, tiered regulatory deadlines, and machine-readable
+audit-evidence requirements — nor evaluates that decision layer on a reproducible
+multi-archetype benchmark.
+
+### 1.3 Contributions
+
+- **C1 (Model).** A time-indexed mixed-integer programme (MILP): route choice (direct /
+  hybrid-first), completion quarter, per-asset RTO caps, precedence DAG, quarterly budget and
+  workforce, change-window capacity, tiered regulatory deadlines and an evidence gate.
+  Objective: residual HNDL exposure-years (RHEY) including signature-trust exposure. Structural
+  results P1–P4 (NP-hardness special case, hybrid dominance, worst-case bound for static
+  rankings, LP lower bound) are stated in Section 3.5.
+- **C2 (Evidence schema and metrics).** A control→evidence schema EV-01–EV-12 linked to
+  CycloneDX CBOM 1.6/1.7 and CDXA, the metrics **AEC** (Audit-Evidence Completeness) and
+  **CRS** (Compliance Readiness Score), and the rule "completion may be claimed only when the
+  evidence bundle verifies".
+- **C3 (Benchmark).** Four institution archetypes × 500–2,000 assets, 20 main seeds + 5
+  holdout seeds, schema-validated synthetic CBOM records, deterministic generator, manifest
+  and SHA-256; every record carries `synthetic: true`.
+- **C4 (Evaluation).** Five prioritization baselines, six constraint ablations, 1,000-draw
+  Monte Carlo uncertainty propagation, weight sensitivity, regulatory scenario analysis, audit
+  cost analysis, and scalability up to 4,500 assets, with paired non-parametric statistics and
+  effect sizes.
+
+### 1.4 Companion work and scope
+
+A companion line of work (cited as *Q-Migrate*, under review) establishes the operational
+mechanism for zero-downtime, rollback-safe key transition inside a single database/HSM and an
+offline four-stage pipeline for one enterprise. The present paper addresses a different
+decision layer — which of the heterogeneous assets across an institution's estate transitions,
+when, through which route, under RTO caps, tiered deadlines and audit-evidence requirements.
+No result, table or metric of the companion work is re-used as a contribution; only its
+measured latency figures serve as calibrated cost priors and its execution engine is the
+*downstream "treatment"* for the *diagnosis* produced here.
+
+Out of scope: new cryptographic primitives, a new transition engine, legislative drafting,
+real-institution data, human-subject evaluation, and prediction of the CRQC arrival date. The
+method is white-box optimization; no ML or LLM components are used.
+
+---
+
+## 2. Related work
+
+### 2.1 Timelines, frameworks and governance
+
+NIST IR 8547 [1], the EU NIS Cooperation Group roadmap [2], the UK NCSC migration timelines
+[3] and the Korean draft guides [4,5] define dates and high-level steps. NIST CSWP 39
+(crypto agility) and CSWP 48 (risk-framework mapping), and the NCCoE migration-to-PQC
+resources [12], describe discovery, prioritization and inventory practices. Hasan et al. [13]
+and the Fraunhofer AISEC formalization [14] propose migration frameworks. These works provide
+requirements, not an optimization model.
+
+### 2.2 Prioritization and risk scoring
+
+Mosca's inequality X + Y > Z [7] remains the canonical per-asset test. QARS [8] extends it
+with multiple factors; AdaptivePQC [15] and "field-informed" risk frameworks propose
+discovery-driven prioritization, and a capability-driven framework [16] and PMMP-PQC [17]
+describe process-level prioritization. All score assets individually and do not allocate
+scarce budget, staffing or downtime across an estate.
+
+### 2.3 Portfolio selection and scheduling
+
+QuantumShield-Finance [9] is the closest single-period portfolio model: dependency-aware,
+budget-constrained robust optimization over 96 assets, without downtime, route choice or
+audit evidence. Figueira et al. [10] combine an ML predictor with MILP/QUBO selection on a
+synthetic 1,609-asset inventory, in a single period. Gyawali [11] schedules precedence-aware
+migration to minimize HNDL exposure for a single team without budget, RTO or route choice.
+Shaw [18] and Baradziej [19] analyse the cost of delay. Roy [20] proposes crypto-agility
+indices, and Malikova et al. [21] model an adversarial differential game. Costing frameworks
+[22] and discovery studies [23] complete the picture. None solves the multi-period, route-and-
+evidence-constrained portfolio problem on a multi-archetype benchmark.
+
+### 2.4 CBOM and audit evidence
+
+CycloneDX 1.6 introduced the Cryptography Bill of Materials (CBOM) [24]; the CycloneDX CBOM
+guide (2nd ed., 2025-10-21) and CDXA attestations define machine-readable inventory and
+attestation formats. Evidence-assurance mappings exist in independent frameworks [25], but no
+prior work connects a control→evidence schema to *completion claims* and to an optimization
+constraint. We do.
+
+---
+
+## 3. Problem formulation
+
+### 3.1 Sets and parameters
+
+- Assets `i ∈ A` (transition-required subset `A^T`), quarters `t ∈ T = {0,…,35}` (2027Q1–2035Q4,
+  `Δ = 0.25` yr); quarter `q` ends at year `2027 + Δ(q+1)`.
+- For asset `i`: confidentiality shelf life `X_i`; migration path `p_i ∈ {config, software,
+  firmware, hardware}` with direct duration `L_i^D`, hybrid stage-1 duration `L_i^H`, direct
+  downtime `r_i^D`, hybrid stage-1 downtime `r_i^H`, effort `c_i^D` (NCU = 1 FTE-week) and
+  hybrid effort `c_i^H = c_i^D (1 + h_i)`; RTO cap `cap_i`; vendor readiness lag `ℓ_i`
+  (quarters); confidentiality weight `w_i^C` and signature-trust weight `w_i^S`; tier
+  `τ_i ∈ {T1,T2,T3}` with deadline quarter `d_i`; precedence parents `dep(i)`; evidence work
+  `ev_i = 0.25·#missing + 0.125·#partial` person-weeks.
+- Quarter `q` ends at year `year_q`. Arrival curve `F(t) = 1/(1 + exp(−k(year_t − Z)))`, base
+  case `Z = 2035`, `k = 1`, and clearing credit `A(m) = Σ_{t≥m} Δ F(t)`.
+- Quarterly caps: budget `B_q = B/36`, workforce `K_q = 12·FTE_quarters` person-weeks,
+  change-window `R_q` downtime minutes.
+
+### 3.2 Decision variables
+
+`x^D_{i,m} ∈ {0,1}` (direct transition of asset `i` completes at milestone `m`),
+`x^H_{i,m} ∈ {0,1}` (hybrid stage-1 completes at `m`), `z_{i,t} ∈ [0,1]` (cumulative
+quantum-safe state), and evidence indicators `e_{i,k,t}` for required evidence items
+`k ∈ E_i` (status valid at end of quarter `t`, pinned to the completion indicator by the
+evidence gate).
+
+### 3.3 Objective: residual HNDL exposure-years
+
+```
+RHEY(x) = Σ_i Σ_t Δ · [ w_i^C · F(t) · (1 − z^C_{i,t}) + w_i^S · F(t) · (1 − z^S_{i,t}) ]
+        = RHEY_0 − Σ_i credit_i(route_i, m_i)
+RHEY_0  = Σ_i (w_i^C + w_i^S) · A(0)
+credit_i = (w_i^C + w_i^S) A(m)              (direct, at milestone m)
+         = w_i^C A(m) + w_i^S A(m + ℓ_i)    (hybrid-first: confidentiality at m, signature trust at m + ℓ_i)
+```
+
+The MILP minimises `−Σ credit_i`, i.e. maximises cleared exposure. `RHEY/RHEY_0` (normalised
+RHEY) is the reported headline metric; the unweighted asset-years variant is also computed.
+
+### 3.4 Constraints
+
+- **(C1) Assignment.** `Σ_{r∈{D,H}, m} x_{i,r,m} ≤ 1` for every transition-required asset.
+- **(C2–C4) Quarterly capacity.** For every quarter `q`: budget `Σ β x ≤ B_q`; workforce
+  `Σ κ x ≤ K_q`. (in the Full model the staffing row also carries evidence work `ev_i`);
+  change window `Σ ω x ≤ R_q`. Loads follow `route_quarter_loads`: direct spreads `c_i^D`
+  and `r_i^D` over `L_i^D` quarters; hybrid-first spreads `0.6 c_i^H` and `r_i^H` over
+  `L_i^H` quarters and books `0.4 c_i^H` at `m + ℓ_i`.
+- **(C5) Precedence.** For every edge `p → i` and every quarter `t`:
+  `S_i(t) ≤ C_p(t)`, where `S_i(t)` is "child `i` started by `t`" and `C_p(t)` is "parent `p`
+  completed by `t`". A scheduled child therefore requires a scheduled parent and cannot start
+  before its parent's milestone.
+- **(C6) Per-asset RTO cap.** Options with route downtime above `cap_i` are not generated.
+  Assets for which no route satisfies the cap are *RTO-blocked* (reported, not a violation).
+- **(C7) Tier deadlines (hard).** `x_{i,r,m} = 0` whenever `m > d_i`.
+- **(C8) Evidence gate.** `e_{i,k,t} = C_i(t)` for every remediable evidence item; a
+  transition may be claimed complete only when its required evidence bundle verifies
+  (`evidence_complete = True`); otherwise the asset stays in *evidence debt* (initial AEC).
+
+### 3.5 Complexity and structural propositions
+
+- **P1 (NP-hardness).** With `T = 1`, a single route, no precedence, non-binding RTO caps and
+  zero evidence work, the model reduces exactly to the 0-1 knapsack problem (decision version
+  NP-complete). With the hybrid route it becomes a multiple-choice knapsack.
+- **P2 (hybrid dominance).** If `c_i^H + c_i^{F} ≤ c_i^D`, `L_i^H ≤ L_i^D`, `r_i^H ≤ cap_i`
+  and `m + ℓ_i ≤ T−1`, the hybrid-first route weakly dominates the direct route at the same
+  milestone.
+- **P3 (worst-case static ranking).** For each static ranking rule (deadline-first,
+  Mosca-only, weighted risk rank) there is a family of instances whose RHEY ratio to the
+  optimal plan grows without bound in |A| (the static rule postpones a few high-exposure,
+  long-shelf-life assets). A numerical scaling family is reported in Section 6.8 (E8).
+- **P4 (LP lower bound).** The LP relaxation objective is a valid lower bound on RHEY.
+  Across 392 Phase 2 matheuristic solves, the LP bound was valid in 392/392 cases
+  (Section 6.8).
+
+### 3.6 LP relaxation and solver protocol
+
+The LP relaxation (`integrality = 0`, `0 ≤ x ≤ 1`) is solved with HiGHS; its objective defines
+`RHEY_LP`. Full-option MILP enumeration at bank scale (2,000 assets) yields 89,359 binary
+option variables and 55,549 rows after dropping the auxiliary evidence variables (which carry
+no decision and only add equality rows `e = C_i(t)`). Because exact HiGHS MIP is tractable in
+this environment only up to about 800 assets (Section 5.4 and 6.4), the full-scale runs use an
+LP-guided restricted-option matheuristic, described next, and every plan is re-checked with
+the frozen `metrics.py` constraint checkers.
+
+---
+
+## 4. Audit-evidence model
+
+### 4.1 Control→evidence schema (EV-01–EV-12)
+
+Table 3 lists the twelve evidence items, linked to CycloneDX CBOM 1.6/1.7 and CDXA. The
+mapping to jurisdictions is provisional `[VERIFY]`.
+
+| ID | Control area | Artifact | Source anchor (provisional) |
+|---|---|---|---|
+| EV-01 | Cryptographic asset inventory | CycloneDX CBOM snapshot + scan time, SHA-256, coverage denominator | OMB M-23-02; KISA guide draft 2026-12-09; NIST CSWP 48 |
+| EV-02 | Discovery evidence grade | E1 runtime observation … E5 estimate | NIST CSWP 48 |
+| EV-03 | Quantum risk assessment | X, Y, Z and risk weights with basis | Mosca 2018; NIST IR 8547; QARS 2025 |
+| EV-04 | Prioritization record | scoring formula, weight version, approver, tier rationale | KISA guide draft; NIS guidebook draft |
+| EV-05 | Management approval & budget | board/committee approval, budget/workforce report | KISA draft; EU roadmap |
+| EV-06 | Transition plan | milestones, roadmap, RACI | EU roadmap; UK NCSC timelines |
+| EV-07 | Change & test evidence | tests, zero-downtime/rollback rehearsal, performance | UK NCSC; companion Q-Migrate (calibration only) |
+| EV-08 | Key management & ceremonies | key generation/re-wrapping/destruction records, HSM/KMS logs | NIS key-management guideline (announced); KISA draft |
+| EV-09 | Post-migration verification | post-transition cipher-suite scan; downgrade blocking check | UK NCSC; NIST CSWP 39 |
+| EV-10 | Vendor & third party | supplier CBOM, PQC roadmap, contract/warranty | EU roadmap; KISA draft |
+| EV-11 | Exception & deferral register | reason, expiry, compensating control, approval | EU roadmap FAQ; NIST |
+| EV-12 | Regulatory reporting | KISA/NIS/FSS report; annual KRI | KISA/NIS/FSS (provisional) |
+
+### 4.2 Metrics and the evidence gate
+
+- **AEC_i** = mean over required evidence items of `m ∈ {0, 0.5, 1}` (missing / partial /
+  valid). After a verified transition, all required items are valid: `AEC_i = 1`.
+- **CRS** = `Σ_i τ_w(i) · AEC_i / Σ_i τ_w(i)`, tier weights T1 = 3, T2 = 2, T3 = 1.
+- **Evidence-gate pass rate** = share of transition-required assets whose required evidence
+  is entirely valid; **verified completion** = share of *transitioned* assets that carry a
+  verified bundle (1.0 under the Full model; 0 under the no-evidence ablation).
+- Rule: an asset counts as *compliant* only when the bundle verifies. Transitioned assets
+  without a verified bundle are reported as *evidence debt*.
+
+---
+
+## 5. Experimental design
+
+### 5.1 Synthetic benchmark
+
+Four archetypes with fixed asset counts and capacity parameters (Table 1). Every record
+carries `synthetic: true`, `provenance: "generated"`, generator version 0.1.0 and the seed.
+Asset attributes follow the preregistered distributions: algorithm family, migration path,
+exposure class, shelf life, RTO cap class, discovery grade, vendor lag, evidence maturity,
+hidden exposure weights (deterministic functions of the CBOM fields), and a three-layer DAG
+(layer 0 infrastructure 15%, layer 1 platforms 35%, layer 2 applications 50%; parents only
+from lower layers; ~1.0 edges per asset). Route parameters and costs are modelling
+assumptions (Table 2). All values are synthetic and no real institution is represented.
+
+| ID | Archetype | Assets | Budget (NCU) | Workforce (FTE-qtr/qtr) | Change window (min/qtr) | Tier split T1/T2/T3 |
+|---|---|---:|---:|---:|---:|---|
+| A1 | Tier-1 bank | 2,000 | 12,000 | 24 | 2,500 | 0.30 / 0.35 / 0.35 |
+| A2 | Life insurer | 1,200 | 7,000 | 12 | 1,500 | 0.35 / 0.35 / 0.30 |
+| A3 | Regional public agency | 800 | 4,000 | 8 | 1,200 | 0.25 / 0.35 / 0.40 |
+| A4 | Mid-size fintech | 500 | 2,500 | 4 | 600 | 0.25 / 0.40 / 0.35 |
+
+**Table 1.** Archetype parameters (assumptions; T1 deadline 2031Q4, T3 deadline 2035Q4, KR
+draft profile; T2 per archetype rule).
+
+| Path | L^D (q) | L^H (q) | r^D (min) | r^H (min) | Cost median (pw) |
+|---|---:|---:|---:|---:|---:|
+| config | 1 | 1 | 5 | 0 | 1.5 |
+| software | 2 | 1 | 20 | 0 | 4 |
+| firmware | 3 | 2 | 60 | 20 | 12 |
+| hardware | 4 | 3 | 240 | 60 | 24 |
+
+**Table 2.** Route and cost parameters (costs lognormal with σ = 0.6; hybrid overhead
+Triangular(0.15, 0.30, 0.60); 1 NCU = 1 FTE-week; 1 FTE-quarter = 12 person-weeks).
+
+Seeds: main 1000–1019 (20), holdout 2000–2004 (5, evaluated once), never reused for tuning.
+
+### 5.2 Baseline policies
+
+All baselines share one constraint-enforcing list scheduler (earliest feasible quarter subject
+to quarterly budget, workforce, change window, precedence, RTO cap and horizon; deadlines are
+measured, not enforced):
+
+1. `deadline_first` — tier deadline, then tier, criticality;
+2. `mosca_only` — smallest Mosca margin `X + 0.25 L^D − Z`;
+3. `criticality_first` — business criticality descending;
+4. `greedy_rhey_per_cost` — static no-action HNDL exposure per direct-route NCU, descending;
+5. `hybrid_first_all` — deadline-first order with hybrid-first route wherever feasible.
+
+All four ordering baselines prefer the direct route and fall back to hybrid-first; 
+`hybrid_first_all` uses the opposite preference.
+
+### 5.3 Experiment matrix
+
+| ID | Question | Manipulation | Scale |
+|---|---|---|---|
+| E1 | RQ1, RQ2 | 6 policies (5 baselines + MILP-Full) | 4 archetypes × 20 main seeds; holdout 5 seeds |
+| E2 | RQ2, RQ3 | 5 ablations + Full: `no_precedence`, `no_rto`, `no_hybrid`, `no_staffing`, `no_evidence` | 4 archetypes × 4 seeds |
+| E3 | RQ4 | 1,000 scenario draws/archetype; budget/hybrid/staffing sweeps; Z ∈ {2032, 2040, 2045}; 10-draw re-optimised oracle | 4 archetypes |
+| E4 | RQ1, H6 | sizes 500/800/1,200/2,000/4,500; matheuristic vs exact MILP; LP bound | 5 seeds (matheuristic), 2 seeds (exact, 30 s) |
+| E5 | RQ4 | weights ±50% (confidentiality / signature) and per-asset lognormal error; plan-level check | 4 archetypes × 20 seeds (rank), seed 1000 (plan) |
+| E6 | RQ1 | KR (base), EU, US, UK, no-deadline | 4 archetypes × 2 seeds |
+| E7 | RQ3 | evidence gate {0.5, 1.0} × workload {0.5×, 1×, 2×} (+ gate 0 from E2) | 4 archetypes × 3 seeds |
+| E8 | P1–P4 | knapsack arithmetic, P3 scaling family, LP-bound validity | constructed + all Phase 2 solves |
+
+**Table 2b.** Phase 2 experiment matrix (actual scale; deviations from the preregistration are
+listed in Section 8 and `docs/DEVIATIONS.md`).
+
+### 5.4 Solver protocol: exact MILP and LP-guided matheuristic
+
+- **Exact MILP.** Full-option model with `scipy.optimize.milp` (HiGHS), 30 s limit in E4.
+- **LP-guided restricted-option matheuristic** (full-scale runs, `solver_mode = matheuristic`):
+  (1) solve the LP relaxation with HiGHS and take `RHEY_LP` as a valid lower bound;
+  (2) per asset keep a candidate pool = all options with LP value `x* > 1e-7` plus the
+  `K = 3` options with the smallest LP reduced cost;
+  (3) solve the restricted MIP (same rows, candidate columns only) with HiGHS (time limit
+  5–15 s by archetype, relative gap target 1%);
+  (4) fix-and-optimize LNS: repeatedly free 10–12% of assets (deterministic RNG, seed 12345),
+  fix the rest to the incumbent and re-solve the restricted MIP (≤ 3 s; accept strict
+  improvements; stop after 6 non-improving rounds).
+  Every returned plan is feasible for the full model; the reported bound is the LP relaxation
+  bound and `gap vs LP bound = (RHEY − RHEY_LP)/RHEY`. The restricted-subproblem gap
+  (`rmip_gap`) is recorded for transparency but is not a full-model bound. The LP is
+  near-integral (typically one `x* = 1` option per asset), which is why the pool is small
+  (3–5 options per asset; 1,246–5,014 candidates at 500–2,000 assets).
+
+### 5.5 Monte Carlo design (E3)
+
+1,000 draws per archetype over the fixed E1 seed-1000 plans (6 policies), without
+re-optimisation: `Z ~ {2030, 2032, 2035, 2040, 2045, 2050}` with probabilities
+{0.05, 0.15, 0.25, 0.25, 0.15, 0.15}; `k ~ Uniform{0.5, 1, 2}`; deadline shift
+`δ ~ Uniform{−4, 0, +4}` quarters; budget level `b ~ Uniform{0.5, 0.75, 1.0, 1.25, 1.5}`;
+per-asset cost multipliers `log m_i = 0.25(√0.3 g_0 + √0.7 e_i)` clipped to [0.5, 2.0]
+(ρ = 0.3); hybrid overhead shock `h_mult ~ Triangular(0.85, 1.0, 1.5)` applied as
+`c_D(1 + h_i h_mult)`. On 10 draws per archetype (40 total) the planner is re-optimised under
+the drawn scenario (Z, k, δ, b, realised costs, hybrid shock) with the same matheuristic
+(fast settings) to measure regret against a re-optimised oracle.
+
+### 5.6 Statistics
+
+Paired comparisons per (archetype, seed) cell: mean difference, 95% t-interval, relative
+reduction `(RHEY_baseline − RHEY_MILP)/RHEY_baseline`, two-sided Wilcoxon signed-rank test,
+matched-pairs rank-biserial correlation and Cohen's `d_z`. Holm correction is applied within
+the family of 25 baseline tests (5 baselines × 4 archetypes + pooled). Kendall's τ-b and
+top-10% Jaccard measure rank stability across Z (E3) and weight perturbations (E5).
+
+---
+
+## 6. Results
+
+All numbers below are computed from `results/phase2/` (synthetic data). "RHEY" denotes the
+normalised weighted residual HNDL exposure-years (lower is better).
+
+### 6.1 E1 — Main comparison
+
+Table 4 reports normalised RHEY (mean, SD, 95% CI, n = 20 main seeds per archetype).
+
+| Archetype | Deadline-first | Mosca-only | Criticality-first | Risk/cost greedy | Hybrid-first-all | **MILP-Full** |
+|---|---:|---:|---:|---:|---:|---:|
+| Bank (2,000) | 0.511 (0.018) [0.503, 0.520] | 0.550 (0.021) [0.540, 0.559] | 0.524 (0.021) [0.515, 0.534] | 0.336 (0.016) [0.328, 0.344] | 0.573 (0.019) [0.565, 0.582] | **0.249 (0.013) [0.243, 0.255]** |
+| Insurer (1,200) | 0.664 (0.019) [0.656, 0.673] | 0.708 (0.022) [0.698, 0.718] | 0.665 (0.024) [0.654, 0.676] | 0.485 (0.022) [0.475, 0.495] | 0.708 (0.016) [0.701, 0.716] | **0.432 (0.019) [0.423, 0.441]** |
+| Public (800) | 0.649 (0.025) [0.638, 0.661] | 0.665 (0.024) [0.654, 0.676] | 0.655 (0.027) [0.642, 0.667] | 0.475 (0.031) [0.461, 0.490] | 0.695 (0.022) [0.685, 0.706] | **0.407 (0.027) [0.394, 0.419]** |
+| Fintech (500) | 0.484 (0.035) [0.468, 0.500] | 0.504 (0.043) [0.484, 0.524] | 0.481 (0.039) [0.463, 0.499] | 0.332 (0.035) [0.316, 0.348] | 0.553 (0.034) [0.537, 0.569] | **0.262 (0.035) [0.245, 0.278]** |
+
+**Table 3.** E1 normalised RHEY by policy (mean (SD) [95% CI], 20 main seeds). Figure 1.
+
+| Archetype | Metric | Deadline-first | Mosca-only | Criticality-first | Risk/cost greedy | Hybrid-first-all | **MILP-Full** |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Bank | Deadline compliance | 0.456 | 0.444 | 0.446 | 0.576 | 0.387 | **0.686** |
+| Bank | Tier-1 compliance | 0.487 | 0.186 | 0.464 | 0.493 | 0.465 | **0.671** |
+| Insurer | Deadline compliance | 0.201 | 0.239 | 0.218 | 0.358 | 0.166 | **0.478** |
+| Insurer | Tier-1 compliance | 0.399 | 0.094 | 0.315 | 0.365 | 0.384 | **0.465** |
+| Public | Deadline compliance | 0.243 | 0.296 | 0.253 | 0.380 | 0.199 | **0.503** |
+| Public | Tier-1 compliance | 0.405 | 0.124 | 0.340 | 0.381 | 0.395 | **0.495** |
+| Fintech | Deadline compliance | 0.516 | 0.517 | 0.521 | 0.606 | 0.434 | **0.679** |
+| Fintech | Tier-1 compliance | 0.516 | 0.219 | 0.499 | 0.488 | 0.485 | **0.694** |
+
+**Table 4.** E1 deadline compliance and Tier-1 compliance by policy (mean over 20 seeds).
+
+- The strongest baseline in every one of the 80 cells is `greedy_rhey_per_cost` (risk-per-cost
+  greedy); the MILP-Full is lower than that baseline in **80/80 cells** (win rate 100%).
+- Relative RHEY reduction vs. the best baseline: bank mean 25.9% (median 26.0%), fintech 21.4%
+  (21.4%), public agency 14.4% (13.8%), insurer 10.9% (11.5%); pooled median **16.8%**,
+  mean 18.1%.
+- Paired Wilcoxon tests (n = 20 per archetype, n = 80 pooled) are all significant after Holm
+  correction (p ≤ 3.8 × 10⁻⁵ per archetype; pooled p = 7.9 × 10⁻¹⁵; adjusted 2.0 × 10⁻¹³);
+  rank-biserial correlation = 1.0 and Cohen's d_z = 3.8–20.3 (Table 5).
+- Holdout (5 seeds, one shot): win rate vs. best baseline 100%; mean relative reduction
+  23.8% / 12.1% / 14.7% / 22.6% (bank / insurer / public / fintech).
+- Deadline compliance is 0.43–0.69 for MILP-Full vs 0.17–0.61 for the baselines (the MILP is
+  the only policy with *hard* deadlines); Tier-1 compliance is 0.47–0.69 vs 0.09–0.52.
+- Hybrid share of MILP-Full is 20–27% (vs 93–95% for `hybrid_first_all`, whose RHEY is the
+  worst at 0.55–0.71): blanket hybrid-first burns capacity through overhead and delayed
+  signature trust, whereas the optimizer is selective.
+- Feasibility: 0 budget / workforce / change-window / RTO / precedence violations across all
+  20 main and 5 holdout MILP-Full rows (and all baselines).
+- Solver: mean runtime 22.1 s (bank), 12.1 s (insurer), 12.2 s (public), 9.8 s (fintech);
+  mean gap to the LP lower bound 1.40% / 0.96% / 1.63% / 4.80%.
+- Priority-set agreement (seed 1000): top-10% Jaccard between MILP-Full and the best baseline
+  0.50–0.59; Kendall τ on full priority order 0.50–0.61 against greedy and 0.27–0.49 against
+  the other baselines — the optimizer does not merely reorder the same top set.
+
+**Table 5 (paired tests, pooled).**
+
+| Baseline (pooled, n=80) | Mean rel. reduction | Median rel. reduction | Wilcoxon p | Holm p | Rank-biserial | Cohen d_z |
+|---|---:|---:|---:|---:|---:|---:|
+| deadline_first | 42.4% | 42.4% | 7.9e-15 | 2.0e-13 | 1.00 | 8.63 |
+| mosca_only | 45.1% | 43.2% | 7.9e-15 | 2.0e-13 | 1.00 | 7.73 |
+| criticality_first | 42.8% | 42.0% | 7.9e-15 | 2.0e-13 | 1.00 | 7.62 |
+| greedy_rhey_per_cost | 18.1% | 16.8% | 7.9e-15 | 2.0e-13 | 1.00 | 3.84 |
+| hybrid_first_all | 47.5% | 47.2% | 7.9e-15 | 2.0e-13 | 1.00 | 9.98 |
+
+**H1 verdict: supported.** 100% of 80 cells strictly better than the best baseline, with a
+median reduction of 16.8% (preregistered criterion: ≥ 80% of cells and median ≥ 15%).
+
+### 6.2 E2 — Constraint ablations
+
+Table 6 reports the mean ΔRHEY vs. MILP-Full (%) over 4 seeds and the violations induced by
+each relaxation (Figure 2).
+
+| Ablation | Bank | Insurer | Public | Fintech | Violation / debt induced (mean per instance) |
+|---|---:|---:|---:|---:|---|
+| `no_precedence` | −34.7% | −30.3% | −31.9% | −30.6% | precedence violations 716 / 383 / 240 / 172 |
+| `no_rto` | −21.4% | −8.2% | −9.9% | −13.0% | RTO violations 160 / 85 / 54 / 59 |
+| `no_hybrid` | +61.3% | +23.8% | +24.4% | +78.0% | restriction: direct route only |
+| `no_staffing` | −27.6% | −27.3% | −18.4% | −48.0% | workforce violations 36 / 36 / 36 / 36 quarters |
+| `no_evidence` | −15.3% | −8.6% | −9.4% | −20.0% | evidence-gate pass rate 0; evidence debt 1,277 / 559 / 381 / 327 assets |
+
+**Table 6.** E2 constraint ablations: mean ΔRHEY vs MILP-Full (%) and constraint violations.
+
+- Removing any relaxation lowers RHEY (shadow prices): precedence (−30 to −35%), staffing
+  (−18 to −48%), RTO caps (−8 to −21%), evidence gate (−9 to −20%). Removing the hybrid option
+  (a restriction) raises RHEY by +24% to +78%.
+- **H2 verdict: rejected.** In `no_rto`, 15.9% of transitioned assets on average use a route
+  above their RTO cap (12.8% / 16.2% / 15.1% / 19.6% bank / insurer / public / fintech) —
+  below the preregistered 20% threshold — and the median RHEY increase of the constrained MILP
+  vs. the RTO-relaxed one is 11.5% (threshold ≤ 5%). The RTO-constrained MILP has 0
+  violations (criterion met). RTO caps therefore bind meaningfully in exposure terms but fewer
+  assets violate them than expected.
+- **H3 verdict: partially supported (criterion 1 yes, criterion 2 no).** Removing the hybrid
+  route raises RHEY by a mean of 30.0% (median 26.9%; 19–43% by archetype) — clearly above
+  the 10% criterion. However, a per-asset credit decomposition (seeds 1000–1001, both plans
+  re-solved) attributes only 4.6–31.2% (mean 11.9%) of the reduction to assets with shelf life
+  X ≥ 10 yr and vendor lag ≥ 4 quarters, below the preregistered 50% threshold: the hybrid
+  benefit is broad, not concentrated in long-shelf, long-lag assets.
+
+### 6.3 E3 — Uncertainty: Monte Carlo, thresholds and Z stability
+
+Table 7 summarises the 1,000-draw out-of-sample evaluation of the seed-1000 plans
+(Figure 4).
+
+| Archetype | Policy | Mean RHEY | SD | CVaR90 | Median | Deadline compliance | Budget feasible rate | Regret (mean) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Bank | MILP-Full | **0.272** | 0.048 | 0.368 | 0.257 | 0.644 | 0.594 | 0.000 |
+| Bank | Risk/cost greedy | 0.344 | 0.044 | 0.429 | 0.332 | 0.561 | 0.596 | 0.071 |
+| Bank | Deadline-first | 0.540 | 0.045 | 0.626 | 0.530 | 0.427 | 0.585 | 0.268 |
+| Insurer | MILP-Full | **0.461** | 0.032 | 0.527 | 0.449 | 0.445 | 0.692 | 0.000 |
+| Insurer | Risk/cost greedy | 0.530 | 0.032 | 0.590 | 0.524 | 0.327 | 0.697 | 0.069 |
+| Insurer | Deadline-first | 0.690 | 0.037 | 0.757 | 0.684 | 0.147 | 0.648 | 0.230 |
+| Public | MILP-Full | **0.376** | 0.036 | 0.453 | 0.365 | 0.484 | 0.556 | 0.000 |
+| Public | Risk/cost greedy | 0.422 | 0.034 | 0.491 | 0.416 | 0.393 | 0.570 | 0.046 |
+| Public | Deadline-first | 0.623 | 0.037 | 0.693 | 0.620 | 0.231 | 0.497 | 0.247 |
+| Fintech | MILP-Full | **0.259** | 0.046 | 0.352 | 0.243 | 0.669 | 0.727 | 0.000 |
+| Fintech | Risk/cost greedy | 0.328 | 0.045 | 0.416 | 0.315 | 0.580 | 0.732 | 0.069 |
+| Fintech | Deadline-first | 0.480 | 0.051 | 0.576 | 0.470 | 0.491 | 0.724 | 0.222 |
+
+**Table 7.** E3 Monte Carlo (1,000 draws/archetype; fixed seed-1000 plans; selected policies;
+the full 24-row table is in `phase2_e3_mc_summary.csv`). Regret is measured against the
+in-hindsight best fixed policy per scenario.
+
+- MILP-Full has the lowest mean, CVaR90 and worst-case RHEY in every archetype and never has
+  positive regret against the fixed-plan oracle; the mean regret of the best baseline is
+  4.6–7.1% of the normalised scale (bank/fintech/public) and 6.9% (insurer).
+- Mean budget feasibility is 56–73% because scenarios draw budget levels below 1× and cost
+  shocks; the MILP plan is not more fragile than the baselines (59.4% vs 58.5–59.6% at bank).
+- Variance decomposition (one-way η² of RHEY, MILP-Full draws): quantum arrival `Z` explains
+  54–59% and logistic slope `k` 43–46%; deadline shift (≤ 0.3%) and budget level (≤ 0.3%) do
+  not affect the RHEY of a *fixed* plan (budget affects feasibility, not exposure).
+- Re-optimised oracle (10 draws/archetype, fast settings): regret of the fixed MILP plan is
+  −0.024 to −0.001 on average (max +0.03 to +0.10) — the fixed plan is close to the
+  re-optimised plan; small negative values come from the time-limited fast settings of the
+  oracle solve.
+- **Thresholds** (Table 8, Figure 3): the budget is the binding resource when
+  `b ≤ B*` (B* = 0.75 bank, 0.5 insurer, 0.75 public, 0.5 fintech × B); at b = 1 the
+  max-quarter budget utilisation is 0.65–0.83 while staffing utilisation is ≈ 0.98–1.00.
+  Staffing stops binding at a multiplier `K* = 2.0` (bank, insurer, public); the budget
+  becomes binding at a staffing multiplier of 1.25 (bank, public), 1.5 (insurer) and 2.0
+  (fintech). For hybrid overhead no switching threshold occurs within the tested range
+  [0.5×, 1.5×]: hybrid share decreases smoothly (e.g. insurer 0.389 → 0.219; bank 0.246 →
+  0.150) and RHEY changes by at most 4–6% across the range; `h*` is therefore reported as
+  "not reached in [0.5, 1.5]".
+- **Z stability (H5, Table 9, Figure 9):** across Z ∈ {2032, 2040, 2045} the priority order
+  (milestone ascending, tie-break by cleared credit) keeps Kendall τ-b 0.89–0.95 against the
+  Z = 2035 order (mean 0.913, min 0.880) and top-10% set Jaccard 0.81–0.93. **H5 verdict:
+  supported** (τ ≥ 0.8), with the thresholds reported above.
+
+| Threshold | Bank | Insurer | Public | Fintech | Definition |
+|---|---:|---:|---:|---:|---|
+| B* (budget binding max multiplier) | 0.75 | 0.50 | 0.75 | 0.50 | largest b with max-quarter budget util ≥ 0.99 |
+| K* (staffing no longer binding min multiplier) | 2.0 | 2.0 | 2.0 | > 2.0 | smallest K multiplier with max-quarter workforce util ≤ 0.99 |
+| Staffing multiplier at which budget binds | 1.25 | 1.50 | 1.25 | 2.00 | min K multiplier with max-quarter budget util ≥ 0.99 |
+| h* (hybrid share ≤ half of share at 0.5×) | not reached | not reached | not reached | not reached | within [0.5, 1.5] |
+| Hybrid share at 0.5× → 1.5× | 0.246 → 0.150 | 0.389 → 0.219 | 0.317 → 0.179 | 0.289 → 0.212 | — |
+
+**Table 8.** E3 switching thresholds (seed 1000, fast settings).
+
+| Archetype | Z = 2032 τ / Jaccard | Z = 2040 | Z = 2045 | min τ |
+|---|---:|---:|---:|---:|
+| Bank | 0.886 / 0.923 | 0.897 / 0.843 | 0.891 / 0.824 | 0.886 |
+| Insurer | 0.921 / 0.815 | 0.953 / 0.929 | 0.936 / 0.929 | 0.921 |
+| Public | 0.880 / 0.813 | 0.924 / 0.863 | 0.922 / 0.813 | 0.880 |
+| Fintech | 0.909 / 0.955 | 0.915 / 0.955 | 0.927 / 1.000 | 0.909 |
+
+**Table 9.** E3 priority-rank stability across the quantum-arrival timeline (fast-solved
+plans, seed 1000; full table in `phase2_e3_z_stability.csv`).
+
+### 6.4 E4 — Scalability
+
+| Instance | Solver | Seeds | Solve time (s) | Gap to LP bound | Restricted-MIP gap | x-vars full | Rows |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Fintech 500 | matheuristic | 5 | 9.8 (0.1) | 4.78% (max 5.68%) | 2.0% | 23,028 | 13,296 |
+| Public 800 | matheuristic | 5 | 11.3 (3.1) | 1.38% (max 1.67%) | 1.2% | 28,866 | 21,033 |
+| Insurer 1,200 | matheuristic | 5 | 13.0 (5.1) | 0.95% (max 1.25%) | 1.1% | 41,485 | 33,098 |
+| Bank 2,000 | matheuristic | 5 | 20.6 (2.7) | 1.49% (max 1.96%) | 0.8% | 87,421 | 54,095 |
+| Combined 4,500 | block-decomposed matheuristic | 5 | 54.8 (9.0) | 1.62% (max 1.84%) | — | 182,723 | 122,289 |
+| Fintech 500 | exact MILP, 30 s | 2 | 30.6 | 5.05–6.58% | 2.1–2.2% | 22,713 | 12,613 |
+| Public 800 | exact MILP, 30 s | 2 | 30.7 | 2.58–2.94% | 1.5–2.0% | 28,789 | 20,219 |
+| Insurer 1,200 | exact MILP, 30 s | 2 | 31.1–31.4 | 2.16–10.31% | 1.7–10.1% | 40,624–41,862 | 32,383–34,232 |
+| Bank 2,000 | exact MILP | — | MemoryError | — | — | 89,359 | 55,549 |
+
+**Table 10.** E4 scalability (Figure 5). Gap to LP bound = (RHEY − RHEY_LP)/RHEY.
+
+- The matheuristic solves the 2,000-asset bank in 20.6 s on average with a 1.49% mean gap to
+  the LP bound (max 1.96%), and the 4,500-asset combined estate (exactly block-decomposable
+  by archetype: no cross-block precedence, capacities additive) in 54.8 s with 1.62% gap.
+- **H6 verdict: rejected as stated (exact MILP)** — the full-option exact HiGHS model at
+  2,000 assets exceeds the 2 GB per-process memory limit in this environment, and at 500–1,200
+  assets a 30 s limit yields 1.5–2.2% MIP gaps at 500–800 and up to 10.1% at 1,200 (not the
+  ≤ 1% target). With the matheuristic, the 2,000-asset instance is solved to a 1.49% mean RHEY
+  gap in 20.6 s (well inside 60 s). No CBC run was possible: no CBC/PuLP installation was
+  available in the environment.
+
+### 6.5 E5 — Weight sensitivity
+
+Table 11 summarises rank stability under ±50% perturbations of the confidentiality or
+signature weight and under per-asset lognormal weight error (σ = 0.25, clipped [0.5, 1.5]),
+20 seeds × 4 archetypes (priority score = (w^C + w^S)/c^D).
+
+| Archetype | w^conf ×1.5 | w^conf ×0.5 | w^sig ×1.5 | w^sig ×0.5 | per-asset error |
+|---|---|---|---|---|---|
+| Bank | τ 0.957 / J 0.829 | 0.928 / 0.705 | 0.957 / 0.820 | 0.928 / 0.736 | 0.900 / 0.729 |
+| Insurer | 0.957 / 0.840 | 0.926 / 0.729 | 0.956 / 0.840 | 0.927 / 0.757 | 0.896 / 0.766 |
+| Public | 0.959 / 0.882 | 0.930 / 0.777 | 0.959 / 0.865 | 0.931 / 0.806 | 0.903 / 0.826 |
+| Fintech | 0.953 / 0.884 | 0.921 / 0.773 | 0.953 / 0.863 | 0.922 / 0.817 | 0.891 / 0.804 |
+
+**Table 11.** E5 Kendall τ-b and top-100 Jaccard (mean) vs. the base ranking.
+
+- Global ±50% perturbations leave the priority order largely stable (τ 0.92–0.96), though the
+  top-100 set changes by 12–30% (Jaccard 0.70–0.88). Per-asset weight error gives τ 0.89–0.90
+  and Jaccard 0.73–0.83.
+- Plan-level check (seed 1000, per-asset error): re-optimising under the perturbed weights
+  lowers RHEY by only 0.3–1.6% relative to keeping the base plan — the plan is robust to
+  moderate weight estimation error.
+
+### 6.6 E6 — Regulatory deadline profiles
+
+| Profile | Bank RHEY / compliance | Insurer | Public | Fintech |
+|---|---:|---:|---:|---:|
+| KR draft (base) | 0.262 / 0.665 | 0.439 / 0.475 | 0.385 / 0.522 | 0.265 / 0.682 |
+| EU (2030/2035) | 0.326 / 0.595 | 0.473 / 0.446 | 0.414 / 0.497 | 0.338 / 0.605 |
+| US (2030/2031/2035) | 0.295 / 0.628 | 0.445 / 0.473 | 0.391 / 0.521 | 0.302 / 0.637 |
+| UK (2031/2035) | 0.289 / 0.630 | 0.440 / 0.475 | 0.387 / 0.520 | 0.297 / 0.647 |
+| No deadline | 0.255 / 0.652 | 0.405 / 0.504 | 0.362 / 0.532 | 0.265 / 0.666 |
+
+**Table 12.** E6 mean normalised RHEY / deadline compliance by profile (2 seeds per archetype).
+US: T1 2030Q4, T2 2031Q4, T3 2035Q4; UK: T1/T2 2031Q4, T3 2035Q4; EU: T1/T2 2030Q4, T3 2035Q4;
+no deadline: T = 35 for all (provisional mappings `[VERIFY]`).
+
+- The EU profile is the most demanding: RHEY is 6–9 points higher than KR (extra exposure of
+  0.025–0.077 normalised units) and compliance falls to 0.45–0.60. US and UK profiles sit
+  between KR and EU; for insurer and public agency the UK profile coincides with the KR
+  draft (both 2031/2035), hence identical numbers.
+- Plan shift (seed 1000, `phase2_e6_plan_shift.csv`): moving from KR to EU changes the
+  milestone or route of 40–63% of transition-required assets (mean absolute milestone shift
+  3.1–5.8 quarters; 5–14% of assets become newly unscheduled; 2–7% newly scheduled). The
+  no-deadline profile relaxes Tier-1 compliance to 0.60–0.74 and lowers RHEY by 0.2–4.0%,
+  i.e. the hard deadlines cost relatively little exposure but force large re-planning.
+
+### 6.7 E7 — Evidence gate and audit cost
+
+| Gate fraction | Workload × | RHEY | CRS | Gate pass rate (all TR) | Verified completion | Evidence debt | Audit cost vs Full |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 (no gate) | — | 0.296 | 0.479 | 0.000 | 0.000 | 636 | −12.9% |
+| 0.5 | 0.5 | 0.308 | 0.673 | 0.309 | 0.490 | 315 | −9.3% |
+| 0.5 | 1.0 | 0.320 | 0.665 | 0.296 | 0.480 | 314 | −5.5% |
+| 0.5 | 2.0 | 0.344 | 0.652 | 0.277 | 0.471 | 305 | +2.1% |
+| 1.0 | 0.5 | 0.317 | 0.766 | 0.615 | **1.000** | 0 | −6.4% |
+| 1.0 (Full) | 1.0 | 0.337 | 0.753 | 0.588 | **1.000** | 0 | 0.0% |
+| 1.0 | 2.0 | 0.380 | 0.724 | 0.527 | **1.000** | 0 | +13.9% |
+
+**Table 13.** E7 evidence gate fraction × evidence workload (12 rows per cell: 4 archetypes ×
+3 seeds; Figure 7). Gate 0 = E2 `no_evidence`; gate 1 × workload 1 = E1 Full.
+
+- Under the full gate every completion claim carries a verified bundle (verified completion
+  1.000); CRS rises from 0.479 (no gate) to 0.753.
+- **H4 verdict: rejected (audit-cost criterion).** The evidence gate achieves full verified
+  completion (criterion 1 satisfied: 1.000), but the audit cost — RHEY increase vs. the
+  no-gate model — is 13.2% (same-settings E2 comparison; 12.0% from the E7 cross-comparison),
+  above the frozen 10% threshold. Doubling the evidence workload raises RHEY by a further
+  13.9% (workload 2× at full gate).
+
+### 6.8 E8 — Propositions
+
+- **P1** arithmetic check: exhaustive optimum 8.5 vs density-greedy 7.5 on the 5-item
+  knapsack.
+- **P2** hybrid dominance boundary: numerical illustration in `docs/PROPOSITIONS.md`.
+- **P3** scaling family: static deadline-first credit ratio (static/optimal) approaches 1 from
+  below as the family grows (n = 10…320: 0.900, 0.950, 0.975, 0.9875, 0.99375, 0.996875) — a
+  concrete worst-case family in which static ranking is arbitrarily suboptimal.
+- **P4** LP-bound validity: `RHEY_LP ≤ RHEY_incumbent` held in **392 / 392** Phase 2
+  matheuristic solves (max gap 12.7%, median 1.64%, mean 2.48%).
+
+### 6.9 Hypothesis verdicts
+
+| Hypothesis | Criterion (frozen) | Observed | Verdict |
+|---|---|---|---|
+| H1 risk efficiency | ≥ 80% of 80 cells below best baseline; median reduction ≥ 15% | 100% of cells; median 16.8% (mean 18.1%) | **supported** |
+| H2 RTO compliance | ≥ 20% violating assets in no-RTO; 0 violations in Full; median RHEY increase ≤ 5% | 15.9% violating; 0 violations; 11.5% increase | **rejected** |
+| H3 hybrid-first | reduction ≥ 10%; ≥ 50% from X ≥ 10 & lag ≥ 4 assets | 30.0% mean reduction; 11.9% contributed by that group | **partially supported** |
+| H4 evidence gate | completeness 1.0; audit cost ≤ 10% | verified completion 1.000; cost 13.2% | **rejected** |
+| H5 uncertainty | τ ≥ 0.8 across Z; thresholds reported | τ mean 0.913 (min 0.880); B*, K*, h* reported | **supported** |
+| H6 scalability | 2,000 assets exact HiGHS ≤ 1% gap in 60 s | exact: MemoryError; matheuristic: 1.49% gap in 20.6 s | **rejected (exact)** |
+
+**Table 14.** Hypothesis verdicts against the preregistered criteria.
+
+---
+
+## 7. Discussion
+
+### 7.1 Managerial implications
+
+1. **Static priority rules leave 10–26% of avoidable exposure on the table.** The strongest
+   static rule (risk-per-cost greedy) is beaten in every cell by 10.9% (insurer) to 25.9%
+   (bank) and by 16.8% median. The gain comes from timing, route choice, precedence
+   awareness and deadline discipline — not from a different risk score (the priority sets
+   agree only partly: top-10% Jaccard 0.50–0.59).
+2. **Workforce, not budget, is the bottleneck at the blueprint capacity levels.** With
+   budget and staffing at their base values, max-quarter workforce utilisation is 0.98–1.00
+   while budget utilisation is 0.56–0.75 (max-quarter 0.65–0.83). Budget becomes binding only
+   below 0.5–0.75×B; raising staffing to 1.25–2.0× moves the bottleneck to the budget and
+   lowers RHEY by 15–46%. An institution with unspent budget should convert it into staffing
+   or supplier capacity before adding budget.
+3. **RTO caps and precedence are the most expensive constraints in exposure terms.**
+   Relaxing precedence would lower RHEY by 30–35% (at the cost of 172–716 precedence
+   violations per instance); relaxing RTO caps by 8–21% (54–160 violations). In reverse,
+   enforcing them costs exposure but buys a plan that operations can actually execute.
+4. **Selective hybrid routing, not blanket hybrid.** Blanket hybrid-first (`hybrid_first_all`)
+   is the worst policy (RHEY +24–78% vs. Full) because the 15–60% overhead consumes scarce
+   capacity and signature trust clears only in stage 2. The optimizer uses hybrid on 20–27%
+   of assets and captures a 30% mean reduction relative to a direct-only model.
+5. **Audit evidence has a measurable price: about 13% more exposure.** Booking evidence work
+   with the transition consumes workforce; removing it lowers RHEY by 12–13% but leaves every
+   transitioned asset with an unverified completion claim (evidence debt 327–1,277 assets).
+   Doubling evidence workload costs a further 14% RHEY. Evidence work should be budgeted
+   explicitly in the staffing plan.
+6. **Deadlines reshape plans more than exposure.** Moving from the KR draft profile to the EU
+   profile changes the milestone or route of 40–63% of assets and adds 2.5–7.7 exposure
+   points, while removing deadlines entirely changes RHEY by only 0.2–4.0%. Compliance
+   checking (tier-1 compliance 0.47–0.69 at hard deadlines) depends on capacity, not just on
+   the deadline date.
+
+### 7.2 A diagnosis-to-treatment workflow
+
+The planner is a *diagnosis* layer: it ingests a CBOM, scores risk, assigns tiers, optimises
+timing and route under budget/RTO/evidence constraints, and exports an audit-evidence pack
+(CRS/AEC, EV-01–EV-12). Its output (asset, quarter, route, evidence work) can be handed to a
+*companion execution engine* (Q-Migrate, under review) that performs zero-downtime,
+rollback-safe key transitions for individual databases/HSMs. We keep the link general: the
+present paper measures neither the execution engine nor real institution data.
+
+### 7.3 Limitations and threats to validity
+
+- **Synthetic data only.** All distributions, costs, RTO values, deadlines and evidence
+  maturity are modelling assumptions; external validity is limited to "what the assumed
+  distributions imply". No real institution's inventory is represented.
+- **Matheuristic at full scale.** Full-option exact MILP is tractable in this environment only
+  up to ~800 assets; full-scale results come from an LP-guided restricted-option matheuristic
+  + LNS. All plans satisfy the frozen constraint checkers (0 violations), the LP bound is
+  valid, and the reported gap to the LP bound is ≤ 4.8% mean (2,000 assets: 1.49%). The
+  restricted-subproblem MIP gap is reported separately and is not a full-model bound.
+  Time-limited HiGHS incumbents are not byte-deterministic across machines (the committed
+  CSVs re-finalise from the record shards; a re-solve of seed-1000 plans differed by
+  ≤ 0.0023 normalised RHEY for E1 and up to 0.028 at Z = 2045).
+- **Evidence gate is modelled as a workforce cost and a completion-claim flag.** EV-05, EV-11
+  and EV-12 are institution-level items and are not required per asset. The gate does not
+  change the RHEY of an asset directly; it changes the workforce needed to claim completion.
+- **Hybrid semantics simplified.** Hybrid stage 1 is treated as confidentiality quantum-safe;
+  signature trust clears at stage 2 (milestone + vendor lag). Stage 2 books 40% of the hybrid
+  cost in a single quarter.
+- **Weights observed directly** (EV-03); E5 quantifies ranking sensitivity and a one-seed
+  plan-level check.
+- **Regulatory parameters provisional `[VERIFY]`.** The 2026-12-23 FSC meeting outcome, the
+  text of Quantum Technology Industry Act Article 18-2, the NIS/KISA draft guides and the
+  EV→regime mapping are not verified against primary sources as of 2026-12-26.
+- **No human evaluation**; all metrics are machine-computed.
+
+### 7.4 Deviations from the preregistration
+
+The frozen design (`docs/PREREGISTRATION.md`, hash 46e5ab…fbb) was kept; the deviations are
+documented in `docs/DEVIATIONS.md`:
+
+1. Full-scale runs use the LP-guided restricted-option matheuristic + LNS instead of exact
+   HiGHS (memory limit at 2,000 assets); exact MILP is reported for 500–1,200 assets.
+2. E2 uses 4 seeds (not 10) and the six Phase 1 ablation arms (the preregistered
+   "time-indexing / static 1-period knapsack" and "budget carry-over" arms are not
+   implemented; `no_staffing` is an extra arm).
+3. E3 Monte Carlo uses the seed-1000 plans (one per archetype) rather than per-seed
+   re-optimisation, with a 10-draw re-optimised oracle subset; the oracle uses fast settings.
+4. E6 uses 2 seeds per archetype (not 5); the US profile maps T1 to 2030Q4, T2 2031Q4,
+   T3 2035Q4 (provisional).
+5. E7 uses 3 seeds per archetype (not 10); "gate fraction" is implemented as the top share of
+   transition-required assets by tier priority whose evidence work is booked and verified.
+6. E4 uses 2 seeds (exact, 30 s limit) and 5 seeds (matheuristic); CBC is unavailable in the
+   environment; the 4,500-asset combined instance is solved by exact block decomposition
+   because its joint LP exceeds the per-process memory limit.
+7. E8 P3 is a constructed arithmetic family; the LP-bound check covers all Phase 2 solves.
+
+---
+
+## 8. Conclusion
+
+We formulated PQC transition planning for a financial or public institution as an
+evidence-gated, RTO-constrained, time-indexed mixed-integer portfolio problem, released a
+reproducible four-archetype synthetic CBOM benchmark, and evaluated it on 80 main cells plus
+a one-shot holdout. The model beats the strongest of five prioritization baselines in every
+cell (median −16.8% residual HNDL exposure-years; holdout −12.1% to −24.2%) with zero
+constraint violations, and the ablations quantify what precedence, RTO caps, staffing, hybrid
+routing and audit evidence cost in exposure terms. Workforce is the binding resource at the
+studied capacity levels; selective hybrid routing and timing matter more than risk scoring;
+and the audit evidence gate buys verifiable completion claims for about 13% additional
+exposure. Future work will relax the synthetic-data limitation with institution-provided
+CBOMs, add the two pending ablation arms (static one-period knapsack, budget carry-over),
+and evaluate the planner–execution-engine workflow end to end.
+
+---
+
+## Declarations
+
+- **Author.** Jongjae Lee, Independent Researcher, privat@naver.com, ORCID
+  0009-0001-2693-1482.
+- **Funding.** This research received no external funding.
+- **Competing interests.** The author declares no competing interests.
+- **Data availability.** All data are synthetic and generated deterministically by the
+  released generator (generator version 0.1.0). The generator, seeds, manifests and SHA-256
+  hashes are in the public repository https://github.com/leeyonsei78/open_pqc_transition_planner
+  (data and documentation CC-BY-4.0; code MIT). No real-institution or personal data were
+  used.
+- **Code availability.** The code, experiment runners, analysis scripts and tests are in the
+  same repository (MIT licence). Reproduction: `pip install -e .`, `python scripts/run_phase2.py`,
+  `python scripts/make_phase2_analysis.py`.
+- **Use of AI.** The author used an AI coding/writing assistant (Anthropic Claude) for
+  drafting, code generation and copy-editing. The author designed the study, verified the
+  analyses and takes full responsibility for the content.
+
+---
+
+## References
+
+Sources were compiled from public pages on 2026-12-26. Items marked † still require
+primary-source verification before submission (see `docs/PREREGISTRATION.md` §10).
+
+[1] NIST. *Transition to Post-Quantum Cryptography Standards* (NIST IR 8547, final, 2026-10-27). https://csrc.nist.gov/pubs/ir/8547/final
+
+[2] EU NIS Cooperation Group. *Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography* (2025-06-23). https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography
+
+[3] UK National Cyber Security Centre. *PQC migration timelines* (2025-03-20). https://www.ncsc.gov.uk/guidance/pqc-migration-timelines
+
+[4] National Intelligence Service / National Security Research Institute (Republic of Korea). *Cryptographic safety criteria* and *PQC transition guidebook* (draft, reported 2026-11-16). † (press summary only)
+
+[5] Korea Internet & Security Agency (KISA). *Private-sector PQC transition guide* (draft, 2026-12-09). https://seed.kisa.or.kr/kisa/Board/230/detailView.do †
+
+[6] *Quantum Technology Industry Act* (Act No. 21649), Article 18-2, effective 2026-11-20. † (text to verify in the National Law Information Center)
+
+[7] Mosca, M. (2018). Cybersecurity in an era with quantum computers: Will we be ready? *IEEE Security & Privacy*, 16(5), 38–41. † (`[CITATION NEEDED / VERIFY]` bibliographic details)
+
+[8] Grigaliūnas, Š., & Brūzgienė, R. (2025). QARS: Quantum attack risk score. *Electronics*, 14(17), 3338. https://www.mdpi.com/2079-9292/14/17/3338
+
+[9] Mishra (2026). *QuantumShield-Finance* (preprint). Zenodo. https://doi.org/10.5281/zenodo.24858825
+
+[10] Figueira, Duarte & Silva (2026). Prioritizing PQC migration with machine learning and QUBO. *SBSeg Estendido*. https://doi.org/10.5753/sbseg_estendido.2026.30625
+
+[11] Gyawali (2026). *Ordering the migration: precedence-aware scheduling to minimize HNDL exposure* (preprint). Zenodo. https://doi.org/10.5281/zenodo.23852052
+
+[12] NIST NCCoE. *Migration to Post-Quantum Cryptography*; NIST CSWP 39 (crypto agility), CSWP 48 (risk framework mapping). https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc
+
+[13] Hasan et al. (2024). PQC migration framework. arXiv:2307.06520. https://arxiv.org/abs/2307.06520
+
+[14] Fraunhofer AISEC (2025). Formalization of cryptographic migration. arXiv:2408.05997. https://arxiv.org/html/2408.05997v3
+
+[15] AdaptivePQC (2026). arXiv:2612.09245. https://arxiv.org/abs/2612.09245
+
+[16] A capability-driven framework for prioritizing PQC migration in enterprise architectures (2026). SCITEPRESS. https://www.scitepress.org/Papers/2026/151386/151386.pdf
+
+[17] PMMP-PQC (2024). ACM. https://dl.acm.org/doi/fullHtml/10.1145/3655693.3655719
+
+[18] Shaw (2026). Cost of delay for PQC migration. arXiv:2610.09029. https://arxiv.org/abs/2610.09029
+
+[19] Baradziej (2026). The cost of waiting. *Frontiers in Quantum Science and Technology*. https://doi.org/10.3389/frqst.2026.1918786
+
+[20] Roy (2026). PQCAF: crypto-agility metrics. SSRN 7444059. https://doi.org/10.2139/ssrn.7444059
+
+[21] Malikova et al. (2026). Adversarial differential game of PQC transition in critical information infrastructure. *Information*, 17(5), 485. https://doi.org/10.3390/info17050485
+
+[22] Cyber Centre / ISED Canada (2026-06-29). A framework for estimating costs of migrating to PQC. †
+
+[23] Ikwuogu et al. (2026). A CBOM pipeline for a pipeline control room (preprint). Zenodo. https://doi.org/10.5281/zenodo.23201048
+
+[24] OWASP Foundation. CycloneDX 1.6 (2024-04-09) and *CycloneDX Authoritative Guide to CBOM*, 2nd ed. (2025-10-21). https://cyclonedx.org/news/cyclonedx-v1.6-released/
+
+[25] Integrating CBOMs and migration frameworks for PQC risk management in critical infrastructures (2026, Zenodo). † (`[CITATION NEEDED / VERIFY]`)

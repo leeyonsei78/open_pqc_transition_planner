@@ -1,0 +1,17 @@
+archetype,factor,eta_squared
+bank,Z,0.590538
+bank,k,0.430805
+bank,deadline_shift_q,0.0023671
+bank,budget_level,0.00341065
+insurer,Z,0.541511
+insurer,k,0.458934
+insurer,deadline_shift_q,0.000229506
+insurer,budget_level,0.000516683
+public_agency,Z,0.561131
+public_agency,k,0.434989
+public_agency,deadline_shift_q,1.38335e-05
+public_agency,budget_level,0.00175939
+fintech,Z,0.557554
+fintech,k,0.434987
+fintech,deadline_shift_q,0.00258753
+fintech,budget_level,0.00335671

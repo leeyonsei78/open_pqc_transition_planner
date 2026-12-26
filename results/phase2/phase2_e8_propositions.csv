@@ -1,0 +1,9 @@
+run_label,data_label,check,n,metric,value,baseline_value,note
+phase2,synthetic,P1_knapsack_arithmetic,5,optimum_value,8.5,7.5,exhaustive optimum 8.5 vs density greedy 7.5
+phase2,synthetic,P3_scaling_family,10,static_over_optimal_credit_ratio,0.9,0.9,constructed worst-case family: static deadline-first credit n-1 vs optimal n
+phase2,synthetic,P3_scaling_family,20,static_over_optimal_credit_ratio,0.95,0.95,constructed worst-case family: static deadline-first credit n-1 vs optimal n
+phase2,synthetic,P3_scaling_family,40,static_over_optimal_credit_ratio,0.975,0.975,constructed worst-case family: static deadline-first credit n-1 vs optimal n
+phase2,synthetic,P3_scaling_family,80,static_over_optimal_credit_ratio,0.9875,0.9875,constructed worst-case family: static deadline-first credit n-1 vs optimal n
+phase2,synthetic,P3_scaling_family,160,static_over_optimal_credit_ratio,0.99375,0.99375,constructed worst-case family: static deadline-first credit n-1 vs optimal n
+phase2,synthetic,P3_scaling_family,320,static_over_optimal_credit_ratio,0.996875,0.996875,constructed worst-case family: static deadline-first credit n-1 vs optimal n
+phase2,synthetic,P4_lp_bound_validity,0,checked_in_analysis,,,verified for every Phase 2 matheuristic solve: RHEY_LP <= RHEY_incumbent

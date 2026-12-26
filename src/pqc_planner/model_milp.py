@@ -255,12 +255,30 @@ def build_milp_problem(
     deadline_mode: str = "hard",
     staffing_multiplier: float = 1.0,
     params: dict[str, Any] | None = None,
+    evidence_vars: bool = True,
+    option_filter: Any = None,
 ) -> MilpProblem:
     """Build the sparse time-indexed MILP for one (synthetic) instance.
 
     ``cfg`` must contain ``budget_total_ncu``, ``workforce_fte_quarters`` and
     ``change_window_minutes`` (the Phase 0 archetype config, possibly scaled).
+
+    ``evidence_vars`` (Phase 2, default True = Phase 1 behaviour): when False the
+    auxiliary evidence variables ``e_{i,k,t}`` and their equality rows are not
+    generated.  The ``e`` variables have zero objective and appear only in the
+    equalities ``e = C_i(t)`` (they are pinned, carrying no decision), so
+    dropping them does not change the feasible set or the optimum of the
+    ``x`` variables; the evidence-gate scoring is applied in the evaluator
+    (``evaluate_milp_plan`` / ``compute_gated_evidence_metrics``).  Used for the
+    Phase 2 full-scale instances (bank 2,000 assets: 257k -> 0 auxiliary cols).
+
+    ``option_filter`` (Phase 2, default None): optional callable
+    ``option_filter(asset_id, route, milestone) -> bool`` restricting the
+    route/milestone options generated (used by the restricted-option MIP
+    heuristic; None = all feasible options).
     """
+    if not isinstance(evidence_vars, bool):  # pragma: no cover - defensive
+        raise TypeError("evidence_vars must be a bool")
     if ablation not in ABLATION_NAMES:
         raise ValueError(f"unknown ablation: {ablation!r}; expected one of {ABLATION_NAMES}")
     if deadline_mode not in ("hard", "soft"):
@@ -306,6 +324,8 @@ def build_milp_problem(
 
     def _add_option(a: dict[str, Any], route: str, m: int) -> None:
         aid = a["asset_id"]
+        if option_filter is not None and not option_filter(aid, route, m):
+            return
         w_c = float(a["w_conf"])
         w_s = float(a["w_sig"])
         lag = int(a["vendor_readiness_lag_q"])
@@ -429,7 +449,7 @@ def build_milp_problem(
 
     # (C8) evidence gate variables e_{i,k,t} and equalities e = C_i(t)
     e_index: dict[tuple[str, str, int], int] = {}
-    if flags["evidence"]:
+    if flags["evidence"] and evidence_vars:
         for a in tr:
             aid = a["asset_id"]
             if not asset_opts[aid]:
