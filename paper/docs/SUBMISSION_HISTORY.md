@@ -158,4 +158,4 @@ Cut from `4fb0848` (`paper/ijcip-submission`), branch `paper/dss-submission`.
 
 ## 5. Post-DSS ANOR backup package (2026-12-28)
 
-DSS 제출(`DECSUP-D-26-04715`, 2026-12-28 07:54 KST) 후 `paper/dss-submission`(`ec1adb0`)에서 분기한 `paper/anor-submission`에 **Annals of Operations Research**(Springer, Q2, 구독형 `$0`) 백업 패키지를 준비(투고 안 함): APA 7 author–date 전환(참조 25편·알파벳), DSS 검토 N1–N9 정정, W5 Q-Migrate 번호 없는 언급 3건 정리, title page(우편번호 포함 전체 주소)·anonymous manuscript·cover letter·figures 번들 → `documents/anor-upload-20261228/`, 검증 `documents/anor-upload-20261228/verify_anor_check.txt`.
+**DSS 제출 후 ANOR 백업 패키지 준비(2026-12-28)** — DSS 제출(`DECSUP-D-26-04715`, 2026-12-28 07:54 KST) 후 `paper/dss-submission`(`ec1adb0`)에서 분기한 `paper/anor-submission`에 **Annals of Operations Research**(Springer, Q2, 구독형 `$0`) 백업 패키지를 준비(투고 안 함): APA 7 author–date 전환(참조 25편·알파벳), DSS 검토 N1–N9 정정, W5 Q-Migrate 번호 없는 언급 3건 정리, title page(우편번호 포함 전체 주소)·anonymous manuscript·cover letter·figures 번들 → `documents/anor-upload-20261228/`, 검증 `documents/anor-upload-20261228/verify_anor_check.txt`.
