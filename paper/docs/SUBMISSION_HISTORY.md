@@ -3,8 +3,9 @@
 **Internal repository record (author reference only).**
 This file is **not** part of any submission package. Manuscript, cover letter,
 declarations and metadata must never mention prior journals, manuscript IDs,
-editors or rejection history (see the trace-check file
-`documents/ijcip-upload-20261226/ijcip_traces_check.txt` in the workspace).
+editors or rejection history (see the trace-check files
+`documents/ijcip-upload-20261226/ijcip_traces_check.txt` and
+`documents/dss-upload-20261228/dss_traces_check.txt` in the workspace).
 
 **Author metadata used in every version:** Jongjae Lee, Independent Researcher
 (no university affiliation), privat@naver.com, ORCID 0009-0001-2693-1482.
@@ -15,7 +16,8 @@ editors or rejection history (see the trace-check file
 
 | # | Journal | Manuscript ID | Submitted (KST) | Decision (KST) | Handling editor | Reason | Resubmission restriction | Next step |
 |---|---|---|---|---|---|---|---|---|
-| 1 | International Journal of Critical Infrastructure Protection (Elsevier; ISSN 1874-5482; hybrid, subscription route `$0`) | *(not yet submitted)* | — | — | — | Branch `paper/ijcip-submission`, cut from baseline `3a0e4da` on 2026-12-26: reference corrections and verified bibliographic records, §1.1 regulatory text, 6 keywords, Highlights ≤ 85 characters, AI-declaration heading, scope framing (critical infrastructure protection — banking and finance — law and policy) | — | **Pending**: author submits via `submit.elsevier.com/IJCIP`; mint the Zenodo DOI |
+| 1 | International Journal of Critical Infrastructure Protection (Elsevier; ISSN 1874-5482; hybrid, subscription route `$0`) | **IJCIP-D-26-01459** | 2026-12-26 21:28 (portal; branch `paper/ijcip-submission`, commit `4fb0848`) | **2026-12-28 00:55:35 — desk reject (before review)** | Roberto Setola, Editor-in-Chief | **Scope mismatch**: "your manuscript does not fit within the scope of the journal" (decision mail, NAVER Junk uid 190986; Comments block empty) | **None stated** in the decision mail | Closed — do not resubmit to IJCIP; move the line to DSS |
+| 2 | **Decision Support Systems (DSS)** (Elsevier; ISSN 0167-9236, eISSN 1873-5797; hybrid, subscription route `$0`, OA APC US$4,060 excl. taxes; double-anonymized review; Editorial Manager `https://www.editorialmanager.com/dss/`) | *(not yet submitted)* | — | — | — | Branch `paper/dss-submission`, cut from `4fb0848` on 2026-12-28: DSS repositioning (decision support artifact), double-anonymized split (title page + anonymized manuscript), table renumbering in order of appearance, 34-page layout measurement | — | **Package ready** in `documents/dss-upload-20261228/`; **author** enters the portal and presses final Submit; mint the Zenodo DOI |
 
 ### Status note (2026-12-26)
 
@@ -30,6 +32,34 @@ editors or rejection history (see the trace-check file
   the submission ledger (`documents/논문_투고_원장_2026-12-21.md`): no overlap
   and no resubmission restriction.
 - No portal draft was created and no Submit button was pressed.
+
+### Status note (2026-12-28) — IJCIP outcome and DSS transition
+
+- **IJCIP outcome**: desk reject on 2026-12-28 00:55:35 KST, `IJCIP-D-26-01459`,
+  Editor-in-Chief **Roberto Setola**: "your manuscript does not fit within the
+  scope of the journal" (decision mail, NAVER Junk uid 190986; reviewer-assigned
+  2026-12-27 01:42; no reviewer reports). **No resubmission restriction** (no
+  six-month or other exclusion clause in the decision mail).
+- **Elsevier Transfer**: the same minute (00:55:30 KST, Junk uid 190985) Elsevier
+  sent the Transfer Your Manuscript suggestion (5 journals). All five are
+  JCR 2025 Q1 but **Gold Open Access only** (APC US$2,080–4,190) → no `$0`
+  subscription route; **no transfer was accepted and no Transfer/Decline
+  button was clicked** (transfer page read-only review, 06:42–06:48 KST;
+  evidence `documents/ijcip_transfer_20261228/`).
+- **Backup gate** (`documents/ijcip_transfer_review_20261228.md`, 06:41–06:52 KST):
+  Q1–Q2 `$0` candidates — **1) Decision Support Systems (DSS)** Q1 · IF 7.5 ·
+  subscription `$0`, OA $4,060 · double anonymized · ≤34 pages double-spaced ·
+  abstract ≤250 words · keywords 1–7 · Highlights 3–5 (≤85 chars) · numbered
+  references · Option C data · AI declaration; **2) Computers & Security**;
+  **3) Computers & Industrial Engineering**. The author chose **DSS** on
+  2026-12-28 (reposition as a decision support artifact).
+- **DSS package**: branch `paper/dss-submission` (cut from `4fb0848`; `main`
+  and `paper/ijcip-submission` untouched). Sources in `paper/dss_submission/`,
+  build/verify scripts `scripts/build_dss_submission.py` and
+  `scripts/verify_dss_submission.py`, upload bundle in
+  `documents/dss-upload-20261228/`, summary report
+  `documents/dss_summary_20261228.md`. Portal was not opened; **no Submit**.
+  No change was made to `documents/논문_투고_원장_2026-12-21.md`.
 
 ---
 
@@ -88,3 +118,40 @@ Unchanged (sealed): `docs/PREREGISTRATION.md` (SHA-256 `46e5ab11…`),
    utilisation is 1.0 at 0.50–0.75× B and falls at higher multipliers. Fix the
    generating script, regenerate only that figure, and update only its two
    manifest entries.
+9. **Number tables in the order they appear too.** The IJCIP draft's Table 3
+   (EV schema, §4) appeared before Table 1 (§5.1) and Table 2b was not
+   consecutive. DSS requires tables numbered by appearance; the DSS branch
+   renumbers all 16 tables 1–16 in one pass (old 3→1, 1→2, 2→3, 2b→4,
+   4–15→5–16) and `verify_dss_submission.py` checks the caption order.
+10. **A double-anonymized journal needs the anonymized DOCX scrubbed, not only
+    the text.** The repository URL (`leeyonsei78`), ORCID, e-mail and the DOCX
+    core properties (`dc:creator`, `cp:lastModifiedBy`) are all identifying.
+    The anonymized manuscript keeps the Zenodo placeholder and points to the
+    separate title page for the repository link; the verifier scans every
+    DOCX XML part including `docProps/core.xml`.
+11. **Measure the page limit in the journal's own layout.** DSS's 34-page
+    double-spaced 11.5 pt 1-inch-margin cap was measured by converting the
+    built DOCX to PDF with LibreOffice (Word is not available here); state
+    that it is a LibreOffice measurement, not Word.
+
+---
+
+## 4. DSS repositioning on `paper/dss-submission` (2026-12-28)
+
+Cut from `4fb0848` (`paper/ijcip-submission`), branch `paper/dss-submission`.
+`main` and `paper/ijcip-submission` are untouched.
+
+| Change | Where |
+|---|---|
+| **Title**: "…A Time-Indexed Portfolio Optimization Model for Financial and Public-Sector Critical Infrastructure" → "…**A Decision Support Model and Audit-Evidence Pack** for Financial and Public-Sector Critical Infrastructure" | `paper/dss_submission/manuscript_dss.md`, title page, cover letter |
+| **Abstract** rewritten as a decision support problem (239 words ≤ 250): cryptographic-asset manager decides when/route under budget/staffing/change-window limits; planner + evidence pack EV-01–EV-12 (AEC/CRS) + what-if/sensitivity/Monte Carlo; same numbers (median 16.8%, 80/80 cells, holdout 12.1–24.2%, 13.2% evidence cost) | front matter |
+| **Introduction** gets a new opening decision-support paragraph; §1.1 renamed "Regulatory motivation and decision context" (critical infrastructure kept as application context); §1.2 gap closes with a decision-support-artifact sentence; §1.3 "Contributions: a decision support artifact" lists elements **(a) model, (b) decision workflow, (c) evaluation, (d) impact** and orders contributions C1 decision model → C2 machine-readable audit-evidence pack → C3 reproducible benchmark → C4 evaluation | §1 |
+| **Section frame** for the four DSS artifact elements: §3 Decision model (formulation, solver and data) = (a); §4 Decision workflow and machine-readable audit-evidence pack = (b), with new §4.1 workflow (asset manager → plan → what-if review → evidence pack → audit sign-off), old §4.1→§4.2, old §4.2→§4.3; §5 Evaluation design and §6 Evaluation results = (c) (subsections renamed to decision-quality / constraints / what-if / sensitivity / regulatory what-if wording); §7 Impact: decision makers, organizations and regulatory response = (d) | §3–§7 |
+| **Tables renumbered in order of appearance** 1–16 (old 3→1 EV schema, old 1→2, old 2→3, old 2b→4, old 4–15→5–16; Table 2b no longer exists). A stale "Section 8" cross-reference in the experiment-matrix caption corrected to "Section 7.4"; §7.3 EV mapping reference §4.1→§4.2 | whole manuscript |
+| **Keywords** 6: decision support systems; post-quantum cryptography; PQC migration planning; portfolio optimization; mixed-integer programming; audit evidence (no "and"/"of") | front matter |
+| **Highlights** 5 bullets ≤ 85 chars (68/76/73/73/69), decision-support wording; separate `highlights_dss.docx` | `paper/dss_submission/highlights_dss.md` |
+| **Double-anonymized split**: `title_page_dss.docx` (title, author, affiliation, ORCID, e-mail, corresponding author, acknowledgments, competing interests, funding, CRediT, data/code availability, AI declaration) + `manuscript_dss.docx` (no author block, ORCID, e-mail, GitHub handle, affiliation, acknowledgments, funding; repository URL withheld and pointed to the title page; DOCX core properties author/lastModifiedBy empty) | `paper/dss_submission/`, bundle |
+| **DSS layout**: A4, 1-inch margins, Times New Roman 11.5 pt, double-spaced body, single-spaced headings, 8.5 pt tables with horizontal rules only (no vertical rules/shading), 10 pt captions, figures at ≤15.4 cm; LibreOffice PDF page count recorded in `dss_traces_check.txt` — **not** a Word measurement | `scripts/build_dss_submission.py` |
+| **Data availability**: Zenodo placeholder unchanged; repository URL + branch `paper/dss-submission` + content commit hash on the title page and cover letter; anonymized manuscript points to the title page | title page, cover letter, manuscript |
+| **Cover letter** `cover_letter_dss.docx`: first two sentences = decision problem + subscription (non-OA) route with no APC; DSS scope terms; artifact elements; Q-Migrate boundary; policy-source boundary; double-anonymized file layout. No prior-journal / rejection / transfer wording (0 hits in `dss_traces_check.txt`) | `paper/dss_submission/cover_letter_dss.md` |
+| **Verification**: `scripts/verify_dss_submission.py` → `documents/dss-upload-20261228/dss_traces_check.txt` (anonymity, cover-letter history strings, abstract/keywords/Highlights, table order, figures, references, title-page/commit checks, unchanged numeric values, page count); figures `figures/Figure_1.png`–`Figure_9.png` copied with SHA-256 | `scripts/`, bundle |
