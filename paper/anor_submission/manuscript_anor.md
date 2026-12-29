@@ -67,7 +67,7 @@ transition decision.
 
 ### 1.3 Contributions: an OR model and computational study of a decision support artifact
 
-Taken as an operations research study, the paper contributes a decision support artifact for the PQC transition decision — a time-indexed mixed-integer optimization model with structural propositions and an LP-guided solver protocol, evaluated in a computational study on a reproducible benchmark — structured along the decision support systems (DSS) areas of functionality, implementation, and evaluation and impact: **(a) model** — decision model, solver and data layer (Section 3); **(b) decision workflow** — from the asset manager's CBOM through plan generation and what-if review to the audit-evidence pack used by internal audit (Section 4); **(c) evaluation** — baselines, ablations, what-if scenarios, sensitivity and scalability on a reproducible benchmark (Sections 5–6); and **(d) impact** — for decision makers, organizational processes and regulatory response (Section 7).
+Taken as an operations research study, the paper contributes a decision support artifact for the PQC transition decision — a time-indexed mixed-integer optimization model with structural propositions and an LP-guided solver protocol, evaluated in a computational study on a reproducible benchmark — organized into four elements of the decision support artifact: **(a) model** — decision model, solver and data layer (Section 3); **(b) decision workflow** — from the asset manager's CBOM through plan generation and what-if review to the audit-evidence pack used by internal audit (Section 4); **(c) evaluation** — baselines, ablations, what-if scenarios, sensitivity and scalability on a reproducible benchmark (Sections 5–6); and **(d) impact** — for decision makers, organizational processes and regulatory response (Section 7).
 
 The contributions follow the artifact from model to evidence:
 
@@ -130,6 +130,22 @@ picture. None solves the multi-period, route-and-
 evidence-constrained portfolio problem on a multi-archetype benchmark. From a decision
 support perspective, these are single-decision models: none combines a transition plan with a
 decision workflow and auditable evidence, nor evaluates impact for decision makers.
+
+Within operations research, problems of this shape — scheduling and assignment under scarce
+resources — are addressed by strengthening the mixed-integer formulation and, when the full
+model does not fit the solver, by decomposition. Recent studies in *Annals of Operations
+Research* illustrate this argument. Abreu & Prata (2026) compare formulations in a computational
+study of single-machine scheduling with controllable processing times and limited resource
+consumption; Chen et al. (2026) strengthen a makespan-minimizing MILP for unrelated
+parallel-machine scheduling with valid inequalities and symmetry-breaking constraints and solve
+it with logic-based Benders decomposition; and Blanco et al. (2026) derive compact mixed-integer
+formulations for ordered measures and compare alternative representations computationally.
+These studies treat generic scheduling, assignment and aggregation models in which the items,
+the resources and the objective are given; none of them addresses a multi-period portfolio of
+transition options with route choice, tiered regulatory deadlines and an evidence gate. For the
+PQC transition model the same lesson applies: the option-expanded formulation is kept for the
+LP bound and the integer search is restricted (Section 5.4) because the full model exceeds
+memory at 2,000 assets.
 
 ### 2.4 CBOM and audit evidence
 
@@ -372,6 +388,12 @@ listed in Section 7.4 and `docs/DEVIATIONS.md`).
   near-integral (typically one `x* = 1` option per asset), which is why the pool is small
   (3–5 options per asset; 1,246–5,014 candidates at 500–2,000 assets).
 
+Strengthened formulations and decomposition are the standard operations research remedies for
+hard scheduling MILPs (Blanco et al., 2026; Chen et al., 2026). Here the binding limits are the
+memory footprint of the full option-expanded model at 2,000 assets and the 30 s limit at
+500–1,200 assets, so the protocol keeps the full formulation for the LP bound and restricts
+the integer columns for the full-scale solves.
+
 ### 5.5 Monte Carlo design (E3)
 
 1,000 draws per archetype over the fixed E1 seed-1000 plans (6 policies), without
@@ -546,8 +568,8 @@ in-hindsight best fixed policy per scenario.
   becomes binding at a staffing multiplier of 1.25 (bank, public), 1.5 (insurer) and 2.0
   (fintech). For hybrid overhead no switching threshold occurs within the tested range
   [0.5×, 1.5×]: hybrid share decreases smoothly (e.g. insurer 0.389 → 0.219; bank 0.246 →
-  0.150) and RHEY changes by at most 4–6% across the range; `h*` is therefore reported as
-  "not reached in [0.5, 1.5]".
+  0.150) and RHEY changes by +3.3% to +8.9% across the range (bank +6.5%, insurer +4.9%,
+  public +3.3%, fintech +8.9%); `h*` is therefore reported as "not reached in [0.5, 1.5]".
 - **Z stability (H5, Table 11, Figure 5):** across Z ∈ {2032, 2040, 2045} the priority order
   (milestone ascending, tie-break by cleared credit) keeps Kendall τ-b 0.89–0.95 against the
   Z = 2035 order (mean 0.913, min 0.880) and top-10% set Jaccard 0.81–0.93. **H5 verdict:
@@ -591,12 +613,13 @@ relaxation bound as a function of estate size.
 | Insurer 1,200 | matheuristic | 5 | 13.0 (5.1) | 0.95% (max 1.25%) | 1.1% | 41,485 | 33,098 |
 | Bank 2,000 | matheuristic | 5 | 20.6 (2.7) | 1.49% (max 1.96%) | 0.8% | 87,421 | 54,095 |
 | Combined 4,500 | block-decomposed matheuristic | 5 | 54.8 (9.0) | 1.62% (max 1.84%) | — | 182,723 | 122,289 |
-| Fintech 500 | exact MILP, 30 s | 2 | 30.6 | 5.05–6.58% | 2.1–2.2% | 22,713 | 12,613 |
-| Public 800 | exact MILP, 30 s | 2 | 30.7 | 2.58–2.94% | 1.5–2.0% | 28,789 | 20,219 |
+| Fintech 500 | exact MILP, 30 s | 2 | 30.6 | 5.05–6.58% | 2.1–2.2% | 22,713–22,880 | 12,613–13,444 |
+| Public 800 | exact MILP, 30 s | 2 | 30.7 | 2.58–2.94% | 1.5–2.0% | 28,754–28,789 | 20,219–20,397 |
 | Insurer 1,200 | exact MILP, 30 s | 2 | 31.1–31.4 | 2.16–10.31% | 1.7–10.1% | 40,624–41,862 | 32,383–34,232 |
 | Bank 2,000 | exact MILP | — | MemoryError | — | — | 89,359 | 55,549 |
 
-**Table 12.** E4 scalability (Figure 6). Gap to LP bound = (RHEY − RHEY_LP)/RHEY.
+**Table 12.** E4 scalability (Figure 6). Gap to LP bound = (RHEY − RHEY_LP)/RHEY. x-vars full
+and Rows for the exact-MILP rows are the range over the two seeds (minimum–maximum).
 
 - The matheuristic solves the 2,000-asset bank in 20.6 s on average with a 1.49% mean gap to
   the LP bound (max 1.96%), and the 4,500-asset combined estate (exactly block-decomposable
@@ -818,9 +841,9 @@ documented in `docs/DEVIATIONS.md`:
 
 1. Full-scale runs use the LP-guided restricted-option matheuristic + LNS instead of exact
    HiGHS (memory limit at 2,000 assets); exact MILP is reported for 500–1,200 assets.
-2. E2 uses 4 seeds (not 10) and the six Phase 1 ablation arms (the preregistered
-   "time-indexing / static 1-period knapsack" and "budget carry-over" arms are not
-   implemented; `no_staffing` is an extra arm).
+2. E2 uses 4 seeds (not 10) and the five constraint ablations plus MILP-Full as the reference
+   (the six Phase 1 arms; the preregistered "time-indexing / static 1-period knapsack" and
+   "budget carry-over" arms are not implemented; `no_staffing` is an extra arm).
 3. E3 Monte Carlo uses the seed-1000 plans (one per archetype) rather than per-seed
    re-optimisation, with a 10-draw re-optimised oracle subset; the oracle uses fast settings.
 4. E6 uses 2 seeds per archetype (not 5); the US profile maps T1 to 2030Q4, T2 2031Q4,
@@ -883,9 +906,16 @@ content of the publication.
 
 ## References
 
-Sources were compiled and checked against primary records on 2026-12-26.
+Sources were compiled and checked against primary records on 2026-12-26; the journal
+records cited in Section 2.3 were checked against Crossref on 2026-12-30.
+
+Abreu, L. R., & Prata, B. A. (2026). A comparative computational study for single-machine problems with controllable processing times and limited resource consumption. *Annals of Operations Research, 357*(2–3), 803–835. https://doi.org/10.1007/s10479-025-07010-y
 
 Baradziej, S. (2026). The cost of waiting: A decision-theoretic synthesis of early versus late post-quantum migration under uncertainty. *Frontiers in Quantum Science and Technology, 5*. https://doi.org/10.3389/frqst.2026.1918786
+
+Blanco, V., Pozo, M. A., Puerto, J., & Torrejon, A. (2026). Optimization-based computation and integration of ordered measures. *Annals of Operations Research, 364*(3), 2799–2834. https://doi.org/10.1007/s10479-026-07314-7
+
+Chen, J., Ma, W., Sun, M., & Zhao, Z. (2026). Logic-based Benders decomposition for additive manufacturing scheduling on unrelated parallel machines. *Annals of Operations Research, 358*(3), 1169–1198. https://doi.org/10.1007/s10479-026-07087-z
 
 EU NIS Cooperation Group. (2025). *Coordinated implementation roadmap for the transition to post-quantum cryptography*. https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography
 

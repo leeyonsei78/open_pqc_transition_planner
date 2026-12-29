@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 """Verify the Annals of Operations Research (ANOR) backup upload bundle in
-`documents/anor-upload-20261228/` (open_pqc_transition_planner).
+`documents/anor-upload-20261230/` (open_pqc_transition_planner) — patched build of
+2026-12-30 after the DSS desk reject (DECSUP-D-26-04715); the 2026-12-28 bundle is kept
+as history. The bundle directory can be overridden with the env var ANOR_PKG.
 
 This package is a BACKUP prepared after the DSS submission (DECSUP-D-26-04715).
 It is not submitted from here. The manuscript applies the N1-N9 corrections from
@@ -16,7 +18,7 @@ Checks:
   [5] table numbering in order of appearance (1..16), captions, in-text references
   [6] figures 1..9 in order, embedded images identical to figures/ + source, captions,
       in-text references, alt text
-  [7] author-date references: 25 entries, alphabetical list, every entry cited,
+  [7] author-date references: 28 entries (25 + 3 ANOR articles), alphabetical list, every entry cited,
       every author-date citation matched, no residual [n] numeric citations
   [8] title page items (full postal address, ORCID, e-mail, corresponding author,
       declarations, Data/Code availability, commit), Zenodo placeholder, branch
@@ -25,7 +27,7 @@ Checks:
   [10] page count of manuscript_anor.docx measured with LibreOffice -> PDF (no ANOR page limit)
   [11] N1-N9 correction presence checks (old wrong strings absent, corrected strings present)
 
-Writes documents/anor-upload-20261228/verify_anor_check.txt and copies this script into
+Writes documents/anor-upload-20261230/verify_anor_check.txt and copies this script into
 the bundle as verify_anor_submission.py.
 """
 from __future__ import annotations
@@ -47,7 +49,7 @@ from docx.shared import Emu
 
 WORKSPACE = Path("/workspace")
 REPO = WORKSPACE / "open_pqc_transition_planner"
-PKG = WORKSPACE / "documents" / "anor-upload-20261228"
+PKG = WORKSPACE / "documents" / os.environ.get("ANOR_PKG", "anor-upload-20261230")
 OUT = PKG / "verify_anor_check.txt"
 ORIG_MD = REPO / "paper" / "draft_en.md"            # IJCIP baseline (unchanged)
 DSS_MD = WORKSPACE / "documents" / "dss-upload-20261228" / "manuscript_dss.md"
@@ -76,6 +78,8 @@ ANON_FORBIDDEN = [
     ("companion work", True), ("Seoul", False),
     ("Naebalsan", False), ("Gangseo", False), ("07645", False),
     ("Q-Migrate", False),
+    ("Decision Support Systems", False), ("DSS", False), ("DECSUP", False),
+    ("IJCIP", False), ("Elsevier", True),
 ]
 
 # history traces that must be 0 in the cover letter, title page and highlights
@@ -91,10 +95,13 @@ HISTORY_FORBIDDEN = [
     ("earlier journal", True), ("this journal", True),
 ]
 
-# Author-date keys for the 25 reference entries, in the alphabetical order of the list.
+# Author-date keys for the 28 reference entries, in the alphabetical order of the list.
 # (reference prefix for matching, in-text key tokens, year token)
 REFERENCE_KEYS = [
+    ("Abreu", ["Abreu"], "2026"),
     ("Baradziej", ["Baradziej"], "2026"),
+    ("Blanco", ["Blanco"], "2026"),
+    ("Chen", ["Chen"], "2026"),
     ("EU NIS Cooperation Group", ["EU NIS Cooperation Group"], "2025"),
     ("Figueira", ["Figueira"], "2026"),
     ("Grigaliūnas", ["Grigaliūnas", "QARS"], "2025"),
@@ -227,9 +234,9 @@ def main() -> None:
     L = lines.append
     L("verify_anor_check.txt — open_pqc_transition_planner ANOR 백업 패키지 (Annals of Operations Research, Springer)")
     L("  익명성·이력 금지 문자열·ANOR 규격(2차 기록)·표/그림/참조 정합·APA author-date 변환·N1–N9 정정·쪽수 실측 자동 검사")
-    L("생성: 2026-12-28 (scripts/verify_anor_submission.py)")
-    L("대상 폴더: documents/anor-upload-20261228/")
-    L("투고 아님 — DSS 제출(DECSUP-D-26-04715) 후 ANOR 백업 패키지 준비")
+    L("생성: 2026-12-30 08:xx KST (scripts/verify_anor_submission.py) — 2026-12-30 패치 빌드")
+    L(f"대상 폴더: {PKG.relative_to(WORKSPACE).as_posix()}/")
+    L("투고 아님 — DSS 제출(DECSUP-D-26-04715, 2026-12-30 데스크 리젝트) 후 ANOR 백업 패키지 재빌드")
     L("")
 
     L("[1] 검사 대상 파일과 SHA-256")
@@ -433,7 +440,8 @@ def main() -> None:
     ref_blocks = [b.strip() for b in re.split(r"\n\s*\n", refsec.strip()) if b.strip()]
     ref_blocks = [b.replace("\n", " ") for b in ref_blocks if not b.startswith("Sources were compiled")]
     ref_entries_doc = [p for p in paras[ref_i + 1:] if p.strip() and not p.startswith("Sources were compiled")]
-    L("[7] 참고문헌 author–date(APA 7) 정합성 — 25개·알파벳 목록·인용↔참조 매칭")
+    n_ref = len(REFERENCE_KEYS)
+    L(f"[7] 참고문헌 author–date(APA 7) 정합성 — {n_ref}개·알파벳 목록·인용↔참조 매칭")
     L(f"  참고문헌 항목: md {len(ref_blocks)}개 · DOCX {len(ref_entries_doc)}개")
     alpha_ok = ref_blocks == sorted(ref_blocks, key=str.casefold)
     L(f"  알파벳 순서(목록 전체 문자열 기준): {'OK' if alpha_ok else 'FAIL'}")
@@ -442,7 +450,7 @@ def main() -> None:
         if i < len(ref_blocks) and not ref_blocks[i].startswith(prefix):
             prefix_ok = False
             L(f"  [순서 불일치] #{i+1}: 기대 '{prefix}' ≠ '{ref_blocks[i][:50]}'")
-    L(f"  25항목 머리말(expected author) 순서: {'OK' if prefix_ok else 'FAIL'}")
+    L(f"  {n_ref}항목 머리말(expected author) 순서: {'OK' if prefix_ok else 'FAIL'}")
     bracket_ok = True
     for b in ref_blocks:
         if re.match(r"^\[\d+\]", b):
@@ -483,9 +491,9 @@ def main() -> None:
             extra.append(m.group(0))
     L(f"  참조 목록에 없는 author–date 인용 흔적: {len(extra)}건 {sorted(set(extra))[:15] if extra else ''}")
     uncited = [prefix for (prefix, _, _), n in zip(REFERENCE_KEYS, cited_counts) if n == 0]
-    ref_ok = (len(ref_blocks) == 25 and len(ref_entries_doc) == 25 and alpha_ok and prefix_ok
+    ref_ok = (len(ref_blocks) == n_ref and len(ref_entries_doc) == n_ref and alpha_ok and prefix_ok
               and bracket_ok and not residual and not uncited and len(extra) == 0)
-    L(f"  인용된 참조: {sum(1 for n in cited_counts if n > 0)}/25 · 미인용: {uncited or '없음'} · "
+    L(f"  인용된 참조: {sum(1 for n in cited_counts if n > 0)}/{n_ref} · 미인용: {uncited or '없음'} · "
       f"총 인용 매칭 {sum(cited_counts)}회")
     L(f"  참조 검증: {'PASS' if ref_ok else 'CHECK'}")
     L("")
@@ -533,7 +541,8 @@ def main() -> None:
     # ---------------- [9] unchanged table numbers (N1 corrections allowed) ----------------
     L("[9] 표 데이터 수치 토큰 검사 — DSS 제출본 대비 정정분(N1: Table 16 H3행)만 차이")
     ALLOWED_REMOVED = {"30.0%": 1}
-    ALLOWED_ADDED = {"46.9%": 1, "42.9%": 1}
+    ALLOWED_ADDED = {"46.9%": 1, "42.9%": 1,
+                      "22,880": 1, "13,444": 1, "28,754": 1, "20,397": 1}  # W1: Table 12 exact-MILP two-seed ranges
     if DSS_MD.is_file():
         dss_tokens = table_tokens(DSS_MD.read_text(encoding="utf-8"))
         new_tokens = table_tokens(md)
@@ -584,6 +593,23 @@ def main() -> None:
         "W10 holdout 'archetype median' stated": "archetype median" in md,
         "W10 variance budget ≤0.4%": "budget level (≤ 0.4%)" in md,
         "W10 E7 ratio-of-means / per-instance ratio note": "ratio of means" in md and "12.9%" in md,
+        "§1.3 DSS scope wording gone": ("decision support systems (DSS)" not in md.lower()
+                                        and "four elements of the decision support artifact" in md),
+        "W1 Table 12 exact-MILP two-seed ranges present": (
+            "22,713–22,880" in md and "12,613–13,444" in md
+            and "28,754–28,789" in md and "20,219–20,397" in md),
+        "W2 title page date 30 December 2026": "30 December 2026" in tp,
+        "W2 cover letter date 30 December 2026": "30 December 2026" in texts["cover_letter_anor.md"],
+        "W3 old 'at most 4–6%' gone": "at most 4–6%" not in md,
+        "W3 hybrid-sweep RHEY +3.3% to +8.9% present": (
+            "+3.3% to +8.9%" in md and "bank +6.5%, insurer +4.9%" in md),
+        "W4 old 'six Phase 1 ablation arms' gone": "six Phase 1 ablation arms" not in md,
+        "W4 'five constraint ablations plus MILP-Full' present": (
+            "five constraint ablations plus MILP-Full" in md and "the six Phase 1 arms" in md),
+        "R-F1 ANOR articles cited (Abreu & Prata 2026; Blanco et al. 2026; Chen et al. 2026)": (
+            "Abreu & Prata (2026)" in md and "Blanco et al. (2026)" in md and "Chen et al. (2026)" in md
+            and "10.1007/s10479-025-07010-y" in md and "10.1007/s10479-026-07314-7" in md
+            and "10.1007/s10479-026-07087-z" in md),
     }
     for k, v in n_checks.items():
         L(f"  {'OK  ' if v else 'FAIL'} {k}")
@@ -611,16 +637,65 @@ def main() -> None:
         L("  ※ Word가 아닌 LibreOffice 25.8.7.3 레이아웃(Liberation Serif 메트릭 호환 대체) — Word에서 1~2쪽 차이 가능")
     L("")
 
-    # ---------------- [12] verdict ----------------
+    # ---------------- [12] prior-journal trace scan of the whole bundle ----------------
+    L("[12] 번들 전체 파일 이전 저널·흔적 문자열 스캔 — DOCX 전 XML 파트·PDF 텍스트·MD·그림 파일명 (내부 메모 제외)")
+    TRACE_TOKENS = [("DSS", False), ("Decision Support Systems", True), ("IJCIP", True),
+                    ("DECSUP", True), ("Elsevier", True), ("ScienceDirect", True),
+                    ("Highlights", False)]
+    skip_internal = {"verify_anor_check.txt", "verify_anor_submission.py", "README.md"}
+    scan_files = []
+    for p in sorted(PKG.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(PKG).as_posix()
+        if rel in skip_internal:
+            continue
+        scan_files.append((rel, p))
+    bundle_text: dict[str, str] = {}
+    for rel, p in scan_files:
+        if rel.endswith(".docx"):
+            bundle_text[rel] = docx_text(p)
+        elif rel.endswith(".pdf"):
+            try:
+                import fitz  # type: ignore
+                with fitz.open(str(p)) as d:
+                    bundle_text[rel] = "\n".join(page.get_text() for page in d)
+            except Exception as exc:  # pragma: no cover
+                bundle_text[rel] = ""
+                L(f"  PDF 텍스트 추출 실패 {rel}: {exc}")
+        elif rel.endswith(".png"):
+            bundle_text[rel] = ""      # scanned by file name only
+        else:
+            bundle_text[rel] = p.read_text(encoding="utf-8", errors="ignore")
+    names_blob = "\n".join(rel for rel, _ in scan_files)
+    trace_total = 0
+    for tok, ci in TRACE_TOKENS:
+        hits = []
+        for rel, _ in scan_files:
+            hay = names_blob if rel.endswith(".png") else bundle_text[rel]
+            hay = hay.lower() if ci else hay
+            needle = tok.lower() if ci else tok
+            c = hay.count(needle)
+            if c:
+                hits.append(f"{rel}×{c}")
+        trace_total += sum(int(h.rsplit("×", 1)[-1]) for h in hits)
+        L(f"  {tok:<28} {'CI ' if ci else '   '}{len(hits):>3}개 파일  {'; '.join(hits)}")
+    trace_ok = trace_total == 0
+    L(f"  스캔 파일 {len(scan_files)}개: " + ", ".join(rel for rel, _ in scan_files))
+    L(f"  => 이전 저널·흔적 문자열: {trace_total}건 — {'PASS' if trace_ok else 'FAIL'}")
+    L("")
+
+    # ---------------- [13] verdict ----------------
     ok = (total_anon == 0 and core_ok and total_hist == 0 and why_ok and sub_ok
           and 150 <= ab_n <= 250 and kw_ok and no_hl_ok and tables_ok and figur_ok
-          and ref_ok and all(checks.values()) and nums_ok and n_ok and pages_ok)
-    L("[12] 종합")
+          and ref_ok and all(checks.values()) and nums_ok and n_ok and pages_ok and trace_ok)
+    L("[13] 종합")
     L(f"  익명성: {total_anon}건, core props {'OK' if core_ok else 'FAIL'}")
     L(f"  이력 금지 문자열(커버레터·표지): {total_hist}건")
     L(f"  초록 {ab_n}단어 / 키워드 {len(kws)}개 / Highlights 미포함")
-    L(f"  표 {len(cap_order)}개 {'OK' if tables_ok else 'FAIL'} · 그림 9개 {'OK' if figur_ok else 'FAIL'} · 참조 25개 {'OK' if ref_ok else 'CHECK'}")
+    L(f"  표 {len(cap_order)}개 {'OK' if tables_ok else 'FAIL'} · 그림 9개 {'OK' if figur_ok else 'FAIL'} · 참조 {n_ref}개 {'OK' if ref_ok else 'CHECK'}")
     L(f"  N1–N9·W 정정 확인: {'OK' if n_ok else 'FAIL'} · 표 수치 토큰(정정분 제외): {'OK' if nums_ok else 'CHECK'}")
+    L(f"  묶음 전체 이전 저널 문자열(DSS/IJCIP/DECSUP/Elsevier 등): {trace_total}건 {'OK' if trace_ok else 'FAIL'}")
     L(f"  쪽수: {pages if pages is not None else '미측정'} 쪽")
     L(f"  종합: {'PASS' if ok else 'CHECK — 위 항목 중 FAIL/CHECK 확인'}")
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")

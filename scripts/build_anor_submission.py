@@ -10,7 +10,7 @@ Sources (branch `paper/anor-submission`):
     paper/anor_submission/COMMIT.txt          content commit hash (optional; git HEAD fallback)
 
 Output bundle:
-    <workspace>/documents/anor-upload-20261228/
+    <workspace>/documents/anor-upload-20261230/   (override: env ANOR_OUT)
         manuscript_anor.{docx,md}, title_page_anor.{docx,md},
         cover_letter_anor.{docx,md}, figures/Figure_1.png ... Figure_9.png, figures/README.md
 
@@ -30,6 +30,7 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -46,7 +47,7 @@ from docx.shared import Cm, Pt, RGBColor
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parent
 SRC = ROOT / "paper" / "anor_submission"
-OUT = WORKSPACE / "documents" / "anor-upload-20261228"
+OUT = Path(os.environ.get("ANOR_OUT", WORKSPACE / "documents" / "anor-upload-20261230"))
 FIG_SRC = ROOT / "results" / "phase2" / "figures"
 MANIFEST = ROOT / "results" / "phase2" / "manifest_sha256.json"
 

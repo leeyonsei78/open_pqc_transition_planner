@@ -1,6 +1,6 @@
 # Budget-, Downtime-, and Evidence-Constrained Planning of Post-Quantum Cryptography Migration: A Time-Indexed Mixed-Integer Portfolio Optimization Model and Computational Study for Financial and Public-Sector Critical Infrastructure
 
-**Title page (author details)** — Annals of Operations Research submission, 28 December 2026
+**Title page (author details)** — Annals of Operations Research submission, 30 December 2026
 
 **Article type:** Original Research — report on a computational study
 

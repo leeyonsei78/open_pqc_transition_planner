@@ -1,4 +1,4 @@
-28 December 2026
+30 December 2026
 
 The Editor-in-Chief
 Annals of Operations Research

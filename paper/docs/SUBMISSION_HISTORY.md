@@ -17,7 +17,8 @@ editors or rejection history (see the trace-check files
 | # | Journal | Manuscript ID | Submitted (KST) | Decision (KST) | Handling editor | Reason | Resubmission restriction | Next step |
 |---|---|---|---|---|---|---|---|---|
 | 1 | International Journal of Critical Infrastructure Protection (Elsevier; ISSN 1874-5482; hybrid, subscription route `$0`) | **IJCIP-D-26-01459** | 2026-12-26 21:28 (portal; branch `paper/ijcip-submission`, commit `4fb0848`) | **2026-12-28 00:55:35 — desk reject (before review)** | Roberto Setola, Editor-in-Chief | **Scope mismatch**: "your manuscript does not fit within the scope of the journal" (decision mail, NAVER Junk uid 190986; Comments block empty) | **None stated** in the decision mail | Closed — do not resubmit to IJCIP; move the line to DSS |
-| 2 | **Decision Support Systems (DSS)** (Elsevier; ISSN 0167-9236, eISSN 1873-5797; hybrid, subscription route `$0`, OA APC US$4,060 excl. taxes; double-anonymized review; Editorial Manager `https://www.editorialmanager.com/dss/`) | *(not yet submitted)* | — | — | — | Branch `paper/dss-submission`, cut from `4fb0848` on 2026-12-28: DSS repositioning (decision support artifact), double-anonymized split (title page + anonymized manuscript), table renumbering in order of appearance, 34-page layout measurement | — | **Package ready** in `documents/dss-upload-20261228/`; **author** enters the portal and presses final Submit; mint the Zenodo DOI |
+| 2 | **Decision Support Systems (DSS)** (Elsevier; ISSN 0167-9236, eISSN 1873-5797; hybrid, subscription route `$0`, OA APC US$4,060 excl. taxes; double-anonymized review; Editorial Manager `https://www.editorialmanager.com/dss/`) | **DECSUP-D-26-04715** | 2026-12-28 07:54 (portal; branch `paper/dss-submission`, head `ec1adb0`) | **2026-12-30 07:55:31 — desk reject (before review)** | Andrew N. K. Chen, Editor-in-Chief | **"Reject-No Fit Letter"** — aims & scope mismatch + "I do not see a significant contribution from your study to our past DSS literature" (decision mail, NAVER Junk uid 191081) | **None stated** in the decision mail | Closed — do not resubmit to DSS; move the lineage to ANOR (backup package `paper/anor-submission`, head `89055b5`) |
+| 3 | **Annals of Operations Research (ANOR)** (Springer; ISSN 0254-5330, eISSN 1572-9338; hybrid, subscription route `$0`, Open Choice APC ~US$3,090–3,190; Editorial Manager `https://www.editorialmanager.com/anor/`) | *(not yet submitted)* | — | — | — | Branch `paper/anor-submission`, cut from `ec1adb0` on 2026-12-28: OR repositioning (computational-study article type), APA 7 author–date references, N1–N9 corrections, double-anonymized split; re-gate 2026-12-30 → upload bundle `documents/anor-upload-20261230/` (patched build: §1.3 DSS trace removed, W1–W4 fixed, ANOR journal references added, verify PASS) | — | **Package ready** — author logs in to the ANOR Editorial Manager, uploads and presses final Submit; mint the Zenodo DOI |
 
 ### Status note (2026-12-26)
 
@@ -60,6 +61,31 @@ editors or rejection history (see the trace-check files
   `documents/dss-upload-20261228/`, summary report
   `documents/dss_summary_20261228.md`. Portal was not opened; **no Submit**.
   No change was made to `documents/논문_투고_원장_2026-12-21.md`.
+
+### Status note (2026-12-30) — DSS outcome and ANOR transition
+
+- **DSS outcome**: desk reject on **2026-12-30 07:55:31 KST**, `DECSUP-D-26-04715`,
+  Editor-in-Chief **Andrew N. K. Chen**, "**Reject-No Fit Letter**": the manuscript
+  "does not fall within the aims and scope of DECISION SUPPORT SYSTEMS" and "I do not see a
+  significant contribution from your study to our past DSS literature" (decision mail,
+  NAVER Junk uid 191081; submitted 2026-12-28 07:54 KST, 2.0 days, no reviewer reports).
+  **No resubmission restriction** stated in the decision mail.
+- **Elsevier Transfer**: the Transfer suggestion mail (NAVER Junk uid 191080, 5 journals)
+  included 3 subscription `$0` Q1 journals (ESWA, IPM, EAAI), but the transfer was **not
+  accepted** because of conflicts (ESWA: two manuscripts under review; IPM: RAG 1st-priority
+  line + IS scope; EAAI: insufficient AI contribution). **Neither Transfer nor Decline all
+  was clicked.** The lineage moves to the ANOR backup.
+- **ANOR backup re-gate (2026-12-30)**: `documents/anor_regate_20261230.md` found the ANOR
+  package upload-ready after 1 required fix (§1.3 leftover "decision support systems (DSS)"
+  wording) and 4 numeric/wording warnings. Branch `paper/anor-submission` patched: §1.3
+  rewritten as "four elements of the decision support artifact"; `verify_anor_submission.py`
+  anonymity list extended (`Decision Support Systems`, `DSS`, `DECSUP`); W1 Table 12
+  exact-MILP x-vars/rows as two-seed ranges; W2 cover-letter/title-page date 30 December
+  2026; W3 hybrid-sweep RHEY change +3.3% to +8.9%; W4 "five constraint ablations plus
+  MILP-Full (the six Phase 1 arms)"; three ANOR articles added to §2.3, §5.4 and the
+  reference list (Abreu & Prata 2026; Blanco et al. 2026; Chen et al. 2026 — all
+  Crossref-checked 2026-12-30). Bundle rebuilt to `documents/anor-upload-20261230/`;
+  `verify_anor_submission.py` 종합 PASS. **No portal login, no Submit.**
 
 ---
 
@@ -133,6 +159,13 @@ Unchanged (sealed): `docs/PREREGISTRATION.md` (SHA-256 `46e5ab11…`),
     double-spaced 11.5 pt 1-inch-margin cap was measured by converting the
     built DOCX to PDF with LibreOffice (Word is not available here); state
     that it is a LibreOffice measurement, not Word.
+12. **A scope desk reject points at the article type as much as the journal.**
+    After IJCIP (critical-infrastructure scope) and DSS (decision-support scope),
+    the same OR/MILP computational study fits an operations research journal
+    whose named article types include "reports on computational studies"; state
+    the matching article type, cite recent papers of that journal in the
+    argument (R-F1) and check the anonymized text for the previous journal's
+    scope vocabulary before upload.
 
 ---
 
@@ -159,3 +192,10 @@ Cut from `4fb0848` (`paper/ijcip-submission`), branch `paper/dss-submission`.
 ## 5. Post-DSS ANOR backup package (2026-12-28)
 
 **DSS 제출 후 ANOR 백업 패키지 준비(2026-12-28)** — DSS 제출(`DECSUP-D-26-04715`, 2026-12-28 07:54 KST) 후 `paper/dss-submission`(`ec1adb0`)에서 분기한 `paper/anor-submission`에 **Annals of Operations Research**(Springer, Q2, 구독형 `$0`) 백업 패키지를 준비(투고 안 함): APA 7 author–date 전환(참조 25편·알파벳), DSS 검토 N1–N9 정정, W5 Q-Migrate 번호 없는 언급 3건 정리, title page(우편번호 포함 전체 주소)·anonymous manuscript·cover letter·figures 번들 → `documents/anor-upload-20261228/`, 검증 `documents/anor-upload-20261228/verify_anor_check.txt`.
+
+## 6. ANOR patched build after the DSS desk reject (2026-12-30)
+
+- **Trigger**: DSS `DECSUP-D-26-04715` desk reject, 2026-12-30 07:55:31 KST (Junk uid 191081; Transfer mail uid 191080 not accepted). Re-gate report: `documents/anor_regate_20261230.md`.
+- **Branch**: `paper/anor-submission` (base `89055b5`); `main` and the other paper branches untouched. No force-push.
+- **Changes**: §1.3 DSS scope wording removed → "organized into four elements of the decision support artifact"; `verify_anor_submission.py` anonymity list + `Decision Support Systems`, `DSS`, `DECSUP`; W1 Table 12 exact-MILP x-vars/rows → two-seed ranges (Fintech 500 22,713–22,880 / 12,613–13,444; Public 800 28,754–28,789 / 20,219–20,397); W2 date 30 December 2026; W3 hybrid overhead sweep RHEY +3.3% to +8.9% (bank +6.5%, insurer +4.9%, public +3.3%, fintech +8.9%); W4 §7.4 "five constraint ablations plus MILP-Full (the six Phase 1 arms)"; §2.3 and §5.4 now cite three ANOR articles (Abreu & Prata, 2026, `10.1007/s10479-025-07010-y`; Blanco et al., 2026, `10.1007/s10479-026-07314-7`; Chen et al., 2026, `10.1007/s10479-026-07087-z`) → reference list 25 → 28 entries.
+- **Bundle**: `documents/anor-upload-20261230/` (build script output path updated; the 2026-12-28 bundle is kept as history). **No portal login, no Submit.**
